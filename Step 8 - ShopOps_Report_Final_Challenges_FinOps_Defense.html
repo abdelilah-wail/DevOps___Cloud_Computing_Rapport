@@ -1,0 +1,754 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShopOps Final Report – Challenges &amp; FinOps</title><style>
+:root{--g1:#0f2f2a;--g2:#1f4a43;--g3:#3f7a68;--mint:#6fa592;--bg:#eef2f0;--card:#fff;--ink:#16302b;--mu:#5a6f69;--ln:#d9e3df;--ok:#2f7d5c;--wn:#b7791f;--er:#b3392f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Inter","Segoe UI",system-ui,sans-serif}
+.page{max-width:980px;margin:0 auto;padding:0 20px 60px}
+.cover{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2) 65%,var(--g3));padding:64px 48px 56px;margin:0 -20px 30px;min-height:420px}
+.cover:after{content:"";position:absolute;right:-90px;top:60px;width:340px;height:340px;background:var(--mint);opacity:.28;border-radius:60px;transform:rotate(45deg)}
+.cover:before{content:"";position:absolute;right:70px;bottom:40px;width:150px;height:150px;background:var(--g3);border-radius:36px;transform:rotate(45deg);opacity:.9}
+.cover small{letter-spacing:.14em;text-transform:uppercase;color:#bfe0d3}
+.cover h1{font-size:clamp(2.4rem,7vw,4.2rem);line-height:1.02;margin:14px 0 6px;letter-spacing:-.02em}.cover h1 span{color:var(--mint)}
+.cover hr{width:70px;border:0;border-top:3px solid #fff;margin:18px 0}.cover p{max-width:46ch;color:#d5eae1;position:relative;z-index:1}
+.meta{display:flex;gap:34px;flex-wrap:wrap;margin-top:34px;position:relative;z-index:1}.meta b{display:block;font-size:.72rem;letter-spacing:.1em;color:#bfe0d3}
+h2{font-size:1.5rem;margin:0 0 14px;color:var(--g2);display:flex;gap:12px;align-items:center}
+h2 i{font-style:normal;background:var(--g2);color:#fff;border-radius:8px;width:34px;height:34px;display:grid;place-items:center;font-size:.95rem}
+section{background:var(--card);border-radius:16px;padding:28px 30px;margin:18px 0;box-shadow:0 2px 14px rgba(15,47,42,.06)}
+.toc{columns:2;gap:30px;margin:0;padding-left:0;list-style:none}.toc li{padding:5px 0}.toc a{color:var(--g2);text-decoration:none;font-weight:600}.toc span{color:var(--mu);font-weight:400}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.k{border:1px solid var(--ln);border-radius:14px;padding:16px;text-align:center}.k b{display:block;font-size:1.5rem;color:var(--g2)}.k span{font-size:.85rem;color:var(--mu)}
+table{width:100%;border-collapse:collapse;font-size:.93rem;margin:10px 0}th{background:var(--g2);color:#fff;text-align:left;padding:10px 12px}td{padding:9px 12px;border-bottom:1px solid var(--ln);vertical-align:top}
+.tw{overflow-x:auto}.t{display:inline-block;padding:1px 10px;border-radius:99px;font-size:.78rem;font-weight:700;color:#fff}.ok{background:var(--ok)}.wn{background:var(--wn)}.er{background:var(--er)}
+pre{background:var(--g1);color:#d8efe6;padding:14px 16px;border-radius:12px;overflow:auto;font:13px/1.55 "JetBrains Mono",ui-monospace,monospace}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;background:#e6efeb;padding:1px 6px;border-radius:5px}pre code{background:none;padding:0}
+.shot{border:2px dashed var(--mint);border-radius:14px;padding:20px;text-align:center;color:var(--mu);margin:12px 0;background:#f6faf8}
+.note{border-left:5px solid var(--wn);background:#fbf4e6;padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+.good{border-left:5px solid var(--ok);background:#e9f5ef;padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>div{border:1px solid var(--ln);border-radius:12px;padding:14px 16px}
+footer{text-align:center;color:var(--mu);font-size:.85rem;margin-top:30px}
+@media(max-width:700px){.two,.toc{columns:1;grid-template-columns:1fr}.cover{padding:40px 24px}.cover:after,.cover:before{opacity:.15}}
+@media print{body{background:#fff}section{box-shadow:none;break-inside:avoid;border:1px solid var(--ln)}.cover{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+.fig{margin:16px 0}.fig img{width:100%;border-radius:12px;border:1px solid var(--ln)}.fig figcaption{font-size:.88rem;color:var(--mu);margin-top:6px}h3{color:var(--g2);margin:22px 0 6px;font-size:1.1rem}h4{color:var(--g2)}section ul,section ol{padding-left:22px}section li{margin:4px 0}hr{border:0;border-top:1px solid var(--ln);margin:18px 0}.dl li{margin:6px 0}</style></head><body><div class="page">
+<div class="cover"><small>University of Constantine 2 · DevOps &amp; AWS Cloud</small>
+<h1>FINAL<br><span>Challenges &amp; FinOps</span></h1><hr>
+<p>ShopOps on Amazon EKS in AWS Academy Learner Lab: every problem met and how it was solved, the cost and security model, the evidence status.</p>
+<div class="meta"><div><b>DATE</b>5 December 2026</div><div><b>GROUP MEMBERS</b>Nedjar Abdelilah Wail<br>Bouchetout Seyf Eddine Ramadhane</div><div><b>SUPERVISOR</b>Prof. Meriem Belguidoum</div></div></div>
+<section><h2><i>00</i>Contents</h2><ol class="toc"><li><a href="#p1">1 Executive summary and open items</a></li><li><a href="#p2">2 Problems and solutions catalogue</a></li><li><a href="#p3">3 Blameless post-mortem (Steps 1 to 7)</a></li><li><a href="#p4">4 Learner Lab workarounds</a></li><li><a href="#p5">5 FinOps and security model</a></li><li><a href="#p6">6 Commands reference</a></li><li><a href="#p7">7 Evidence index</a></li><li><a href="#p8">8 Demo video script</a></li><li><a href="#p10">9 Glossary</a></li></ol></section>
+<section id="p1"><h2><i>01</i>Executive summary and open items</h2>
+<p>This final report completes the ShopOps series (Steps 1 to 7). It collects the challenges met (13 catalogued problems, 8 post-mortem incidents), the Learner Lab workarounds, the FinOps and security model, the command reference, the evidence index, the demo video script, the 40 defense questions and the glossary. Total reported spend stayed at about $1 of the $50 cap as shown by the Learner Lab bar, which lags; the final budget reading is <span class="t wn">NOT VERIFIED</span>.</p>
+<div class="cards"><div class="k"><b>13</b><span>problems catalogued</span></div><div class="k"><b>8</b><span>post-mortem incidents</span></div><div class="k"><b>~$0.21/h</b><span>cluster + app while running</span></div><div class="k"><b>$0/h</b><span>idle between sessions</span></div></div>
+<div class="note"><b>Open items before the defense:</b><br>1. Final Learner Lab budget bar reading (NOT VERIFIED).<br>2. Demo video: the script is ready (section 8), the video itself was not provided.<br>3. Jenkins build #2 and the console of build #6 (NOT VERIFIED).<br>4. Grafana dashboard JSON export, and whether <code>ChaosTestPodCrashLoopBackOff</code> reached <code>Firing</code> (NOT VERIFIED).<br>5. Save the redacted terminal outputs into <code>docs/evidence/</code> (listed as "pending" in section 7).</div>
+<div class="good"><b>Honest weak points to state yourself:</b> broad shared <code>LabRole</code>, plain HTTP on the UI load balancer and Jenkins, a public EKS API endpoint, <code>spring-cloud-gateway-webflux</code> not audited for the accepted CVEs, no <code>ServiceMonitor</code> for the retail services, and no node autoscaler. Details in sections 5 and 9.</div>
+<p style="font-size:.9rem;color:var(--mu)">Account and organization IDs in the source notes were replaced by <code>&lt;ACCOUNT_ID&gt;</code> and <code>&lt;ORG_ID&gt;</code> so this file is safe to share.</p></section>
+<section id="p2"><h2><i>02</i>Problems and solutions catalogue</h2><div><p>Complete catalogue of every operational, platform, networking, security, and tooling issue encountered in ShopOps.</p>
+<hr />
+<h3>1. AWS CLI Hanging Without Timeouts (<code>sts get-caller-identity</code>)</h3>
+<ul>
+<li><strong>Symptom:</strong> User's initial <code>aws sts get-caller-identity</code> hung indefinitely.</li>
+<li><strong>Cause:</strong> Default AWS CLI timeouts are long when network/IMDS or credentials stall.</li>
+<li><strong>Fix:</strong> Standardized <code>--cli-connect-timeout 10 --cli-read-timeout 15 --no-cli-pager</code> in all AWS CLI calls and scripts.</li>
+<li><strong>Lesson:</strong> Always set explicit connect/read timeouts in lab automation.</li>
+</ul>
+<h3>2. EKS Extended Support Cost Trap (<code>1.30</code> / <code>1.33</code> vs <code>1.35</code>)</h3>
+<ul>
+<li><strong>Symptom:</strong> Project brief cited Kubernetes <code>1.30</code>, and upstream Terraform referenced <code>1.33</code>.</li>
+<li><strong>Exact Check (<code>aws eks describe-cluster-versions</code>):</strong> <code>1.32–1.34</code> were in <code>EXTENDED_SUPPORT</code> (<code>$0.60/hr</code>); <code>1.35–1.37</code> were in <code>STANDARD_SUPPORT</code> (<code>$0.10/hr</code>).</li>
+<li><strong>Fix (commit <code>a9a6623</code>):</strong> Pinned <code>kubernetes_version = "1.35"</code> (<code>STANDARD_SUPPORT</code> until <code>2027-03-27</code>).</li>
+<li><strong>Lesson:</strong> Query <code>describe-cluster-versions</code> before deploying EKS to avoid a <code>6×</code> control-plane fee.</li>
+</ul>
+<h3>3. Proxy TLS Inspection Breaking Terraform &amp; <code>kubectl</code> (<code>antigravity CA</code>)</h3>
+<ul>
+<li><strong>Symptom:</strong> <code>terraform init</code> failed against <code>registry.terraform.io</code>; <code>kubectl</code> failed against EKS API from the agent shell.</li>
+<li><strong>Exact Error:</strong> <code>Get "https://registry.terraform.io/.well-known/terraform.json": tls: failed to verify certificate: x509: “registry.terraform.io” certificate is not trusted</code> (<code>openssl</code> showed <code>issuer=CN=antigravity CA</code>).</li>
+<li><strong>Cause:</strong> macOS Go binaries (<code>terraform</code>, <code>kubectl</code>, <code>helm</code>) check Apple System Keychain rather than <code>SSL_CERT_FILE</code>.</li>
+<li><strong>Fix:</strong> Cached &amp; SHA256-verified <code>hashicorp/aws v5.100.0</code> (<code>darwin_amd64</code>) into <code>~/.terraform.d/plugins/</code> and used <code>-plugin-dir="$HOME/.terraform.d/plugins"</code>. Live <code>kubectl</code>/<code>helm</code> ran directly from the user's macOS terminal.</li>
+<li><strong>Lesson:</strong> Maintain a local Terraform plugin mirror when working behind TLS-inspecting proxies.</li>
+</ul>
+<h3>4. <code>data.aws_iam_session_context</code> <code>AccessDenied</code> (<code>Pvoclabs2</code>)</h3>
+<ul>
+<li><strong>Symptom:</strong> Initial <code>terraform plan</code> on <code>cluster</code> failed while reading <code>data.aws_iam_session_context.current</code>.</li>
+<li><strong>Cause:</strong> That data source calls <code>iam:GetRole</code> on <code>voclabs</code>, which Learner Lab policy <code>Pvoclabs2</code> explicitly denies.</li>
+<li><strong>Fix (commit <code>a9a6623</code>):</strong> Parsed <code>data.aws_caller_identity.current.arn</code> in pure HCL (<code>split("/", ...)[1]</code>) to construct <code>arn:aws:iam::&lt;ACCOUNT_ID&gt;:role/voclabs</code>.</li>
+<li><strong>Lesson:</strong> Prefer pure HCL string parsing over IAM read calls in restricted sandboxes.</li>
+</ul>
+<h3>5. <code>LabRole</code> EKS Access Entry Conflict with Managed Node Group</h3>
+<ul>
+<li><strong>Symptom:</strong> Planned <code>aws_eks_access_entry</code> (<code>STANDARD</code>) for <code>LabRole</code> risked blocking managed node registration.</li>
+<li><strong>Cause:</strong> EKS automatically creates an <code>EC2_LINUX</code> Access Entry for the node role (<code>LabRole</code>); AWS permits only one Access Entry per principal ARN per cluster.</li>
+<li><strong>Fix (commits <code>2bafe24</code>, <code>26a738f</code>):</strong> Removed <code>LabRole</code> Access Entry from <code>cluster/main.tf</code> and authenticated Jenkins using a scoped Kubernetes <code>ServiceAccount</code> (<code>jenkins-deployer</code>).</li>
+<li><strong>Lesson:</strong> Never add a <code>STANDARD</code> EKS Access Entry for an IAM role already used by an EKS Node Group.</li>
+</ul>
+<h3>6. Jenkins Built-In Node Marked Offline on First Start (<code>/tmp</code> <code>tmpfs</code>)</h3>
+<ul>
+<li><strong>Symptom:</strong> Right after Jenkins unlocked, Jenkins marked Built-In Node offline under the <code>Free Temp Space</code> monitor.</li>
+<li><strong>Cause:</strong> Amazon Linux 2023 on <code>t3.small</code> (2 GiB RAM) mounts <code>/tmp</code> as a ~950 MiB <code>tmpfs</code>, smaller than Jenkins' default &gt;1 GiB free-temp threshold.</li>
+<li><strong>Fix:</strong> In Jenkins UI (<code>Configure Monitors → Free Temp Space</code>), lowered threshold to <code>100MiB</code> and clicked <strong>Bring this node back online</strong> (documented in <code>docs/jenkins-setup.md</code> §7).</li>
+<li><strong>Lesson:</strong> Check both EBS root size (<code>30 GiB</code>) and <code>/tmp</code> <code>tmpfs</code> sizing on small EC2 instances.</li>
+</ul>
+<h3>7. Jenkins Build #1 Trivy Failure (<code>no space left on device</code>)</h3>
+<ul>
+<li><strong>Symptom:</strong> Docker build succeeded, then Trivy failed during Java DB initialization (before reaching the <code>CRITICAL</code> gate).</li>
+<li><strong>Exact Error:</strong> <code>Unable to initialize the Java DB ... write /tmp/trivy-.../javadb.tar.gz: no space left on device</code></li>
+<li><strong>Cause:</strong> Trivy extracted the vulnerability + Java DB (~962 MiB+) into <code>/tmp</code> <code>tmpfs</code> (~950 MiB).</li>
+<li><strong>Fix (commit <code>7b760af</code>):</strong> Added stage-level <code>environment { TMPDIR = '/var/lib/jenkins/tmp'; TRIVY_CACHE_DIR = '/var/lib/jenkins/trivy-cache' }</code> to <code>Trivy Scan</code> on the 30 GiB root disk, cleaning <code>/var/lib/jenkins/tmp/*</code> in <code>post { always }</code>.</li>
+<li><strong>Lesson:</strong> Always point Trivy's temp and cache dirs to persistent EBS storage rather than <code>tmpfs</code>.</li>
+</ul>
+<h3>8. Jenkins Build #3 <code>CRITICAL</code> Gate Blocked <code>spring-webflux</code> CVEs</h3>
+<ul>
+<li><strong>Symptom:</strong> <code>CRITICAL</code> gate failed on 2 fixable CVEs in <code>org.springframework:spring-webflux</code> <code>6.2.19</code>: <code>CVE-2026-47890</code> and <code>CVE-2026-47892</code> (fixed only in Spring Framework <code>7.0.9</code>).</li>
+<li><strong>Cause:</strong> Transitive dependency via <code>spring-boot-starter-webflux</code> and <code>spring-cloud-gateway-webflux 4.2.1</code>.</li>
+<li><strong>Fix (commit <code>af29d31</code>):</strong> Confirmed no <code>RouterFunction</code> endpoints exist in <code>src/ui</code> and <code>/chat</code> SSE is disabled (<code>app.chat.enabled: false</code>); created <code>.trivyignore</code> with review-by condition and <code>--ignorefile .trivyignore</code> (with caveat that gateway internals were not audited).</li>
+<li><strong>Lesson:</strong> Document CVE risk acceptances explicitly with runtime context and expiration/review criteria rather than disabling security gates.</li>
+</ul>
+<h3>9. Jenkins Build #4 Timeout Reaching EKS Private Endpoint (<code>10.0.1.10:443</code>)</h3>
+<ul>
+<li><strong>Symptom:</strong> Trivy &amp; ECR push (<code>retail-ui:4</code>) passed, <code>Deploy to EKS</code> failed.</li>
+<li><strong>Exact Error:</strong> <code>Kubernetes cluster unreachable ... dial tcp 10.0.1.10:443: i/o timeout</code></li>
+<li><strong>Cause:</strong> <code>shopops-eks</code> has <code>endpointPrivateAccess = true</code>, so VPC-internal DNS resolves the API server to private IP <code>10.0.1.10:443</code>, and cluster SG <code>sg-0b63c9ba8b991107a</code> blocked Jenkins SG <code>sg-0a6204d279b128c6a</code>.</li>
+<li><strong>Fix (commit <code>0946023</code>):</strong> Added <code>aws_vpc_security_group_ingress_rule.eks_from_jenkins_443</code> in <code>terraform/shopops/jenkins/main.tf</code>. Build #5 succeeded.</li>
+<li><strong>Lesson:</strong> Whenever <code>endpointPrivateAccess</code> is enabled on EKS, explicitly allow TCP <code>443</code> from in-VPC CI/CD runners into the EKS cluster SG.</li>
+</ul>
+<h3>10. Throttled Mobile Hotspot Timeouts (<code>iam</code>/<code>sts</code>)</h3>
+<ul>
+<li><strong>Symptom (2026-12-04):</strong> <code>session-start.sh</code> failed with <code>aws: [ERROR]: Read timeout on endpoint URL: "https://sts.us-east-1.amazonaws.com/"</code> and <code>iam.amazonaws.com</code> timed out.</li>
+<li><strong>Cause:</strong> Throttled/congested mobile hotspot connection.</li>
+<li><strong>Fix:</strong> Switched to 5G connection; all subsequent AWS CLI and Terraform calls succeeded.</li>
+</ul>
+<h3>11. Helm Repo Entry With Deleted Temporary Proxy CA File</h3>
+<ul>
+<li><strong>Symptom (2026-12-04):</strong> <code>helm pull</code> failed after <code>helm repo add --ca-file "$SSL_CERT_FILE"</code>.</li>
+<li><strong>Exact Error:</strong> <code>Error: can't create TLS config for client: can't read CA file: "/var/folders/.../proxy_cert_3225959471.pem": open ...: no such file or directory</code></li>
+<li><strong>Cause:</strong> <code>helm repo add</code> saved the ephemeral per-shell <code>$SSL_CERT_FILE</code> path into <code>repositories.yaml</code>, which disappeared in the next shell.</li>
+<li><strong>Fix:</strong> Removed <code>prometheus-community</code> (<code>helm repo remove</code>) and ran <code>helm repo add ... --ca-file "$SSL_CERT_FILE" &amp;&amp; helm pull ... --ca-file "$SSL_CERT_FILE"</code> in the same shell.</li>
+</ul>
+<h3>12. Grafana <code>OOMKilled</code> (<code>Exit Code 137</code>) &amp; Liveness Timeouts</h3>
+<ul>
+<li><strong>Symptom (2026-12-04):</strong> <code>kubectl port-forward ... 3000:80</code> failed with <code>dial tcp4 127.0.0.1:3000: connect: connection refused</code>; pod stuck at <code>2/3 CrashLoopBackOff</code>.</li>
+<li><strong>Exact Output (<code>kubectl describe pod</code>):</strong> <code>Last State: Terminated / Reason: OOMKilled / Exit Code: 137</code>, <code>Liveness probe failed ... context deadline exceeded</code>.</li>
+<li><strong>Cause:</strong> Grafana <code>13.3.2</code> + <code>k8s-sidecar</code> loading 35 dashboards + Bleve search indexing exceeded <code>256Mi</code> RAM (<code>GOMEMLIMIT: 230MiB</code>) and <code>200m</code> CPU.</li>
+<li><strong>Fix (commit <code>bcf1436</code>):</strong> Raised Grafana <code>resources</code> in <code>deploy/monitoring/values.yaml</code> to <code>100m</code>/<code>256Mi</code> requests and <code>500m</code>/<code>512Mi</code> limits.</li>
+</ul>
+<h3>13. Learner Lab SCP Denied <code>s3:GetBucketObjectLockConfiguration</code></h3>
+<ul>
+<li><strong>Symptom (2026-12-05):</strong> <code>terraform apply</code> on <code>serverless</code> created the S3 bucket then errored before saving it to state.</li>
+<li><strong>Exact Error:</strong> <code>Error: reading S3 Bucket (shopops-incidents-&lt;ACCOUNT_ID&gt;-us-east-1) object lock configuration ... AccessDenied: ... is not authorized to perform: s3:GetBucketObjectLockConfiguration ... with an explicit deny in a service control policy: arn:aws:organizations::&lt;ORG_ID&gt;:policy/o-7exbk6ippi/service_control_policy/p-nxilesyt</code></li>
+<li><strong>Cause:</strong> <code>hashicorp/aws v5.100.0</code> <code>aws_s3_bucket</code> calls <code>GetObjectLockConfiguration</code> during create/read, which SCP <code>p-nxilesyt</code> explicitly denies.</li>
+<li><strong>Fix (commit <code>15897cc</code>):</strong> Removed <code>aws_s3_bucket*</code> from Terraform (<code>terraform state rm aws_s3_bucket.incidents</code>) and extended <code>scripts/bootstrap-state.sh</code> (<code>aws s3api</code>) to manage the bucket outside Terraform.</li>
+</ul></div></section>
+<section id="p3"><h2><i>03</i>Blameless post-mortem (Steps 1 to 7)</h2><div><h2>1. Summary</h2>
+<p>Across Steps 1–7 (2–5 Dec 2026) of deploying <code>retail-store-sample-app</code> on Amazon EKS inside AWS Academy Learner Lab, operational incidents and platform constraints were resolved:
+1. <strong>EKS Extended Support Cost Trap</strong> (<code>1.30</code> retired; <code>1.32–1.34</code> billed at <code>$0.60/hr</code> vs <code>1.35</code> at <code>$0.10/hr</code>)
+2. <strong>(a) Jenkins Built-In Node Offline at First Start</strong> (<code>Free Temp Space</code> monitor tripped on ~950 MiB <code>/tmp</code> <code>tmpfs</code>)
+3. <strong>(b) Jenkins Build #1 Trivy Failure</strong> (Trivy Java DB extraction filled <code>/tmp</code> <code>tmpfs</code>)
+4. <strong>Jenkins → EKS Private Endpoint Timeout</strong> (Build #4 timed out on <code>10.0.1.10:443</code>)
+5. <strong>Throttled Mobile Hotspot Timeouts</strong> (<code>aws sts</code>/<code>iam</code> CLI calls timed out on 4 Dec 2026)
+6. <strong>Helm Repo Stale Proxy CA Path</strong> (<code>caFile</code> pointed to a deleted temporary proxy certificate file)
+7. <strong>Grafana <code>OOMKilled</code> (Exit Code 137)</strong> (Monitoring Step 5 failed <code>port-forward</code> and liveness probes)
+8. <strong>Learner Lab SCP Denial on <code>s3:GetBucketObjectLockConfiguration</code></strong> (Serverless Step 6 <code>terraform apply</code> failed)</p>
+<p>No data was lost. Spend remained about <code>$1</code> as shown by the Learner Lab bar (which lags); final budget bar: <span class="t wn">NOT VERIFIED</span>.</p>
+<hr />
+<h2>2. Timeline (Dates &amp; Verified Git Commit Times)</h2>
+<ul>
+<li><strong>2026-12-02 (commit <code>a9a6623</code>, 16:54 CET):</strong> Pre-apply <code>describe-cluster-versions</code> showed Kubernetes <code>1.32–1.34</code> in <code>EXTENDED_SUPPORT</code> (<code>$0.60/hr</code>) and <code>1.35–1.37</code> in <code>STANDARD_SUPPORT</code> (<code>$0.10/hr</code>). Selected <code>1.35</code>.</li>
+<li><strong>2026-12-03 (after commit <code>26a738f</code>, 10:08 CET):</strong> On Jenkins first start, the Built-In Node went offline because <code>/tmp</code> on <code>t3.small</code> (AL2023) is a ~950 MiB <code>tmpfs</code>, below Jenkins' default 1 GiB free-temp threshold. Fixed in the Jenkins UI (<code>Configure Monitors</code> → <code>Free Temp Space</code> set to <code>100MiB</code>, then brought node online; documented in <code>docs/jenkins-setup.md</code>).</li>
+<li><strong>2026-12-03 (commit <code>7b760af</code>, 10:58 CET):</strong> Jenkins Build #1 failed in <code>Trivy Scan</code> (<code>Unable to initialize the Java DB ... write /tmp/trivy-.../javadb.tar.gz: no space left on device</code>) during the first <code>trivy image</code> (<code>HIGH</code>) command, before reaching the <code>CRITICAL</code> gate. Fixed by moving <code>TMPDIR</code> and <code>TRIVY_CACHE_DIR</code> to <code>/var/lib/jenkins/{tmp,trivy-cache}</code> in a stage-level <code>environment</code> block.</li>
+<li><strong>2026-12-03 (commit <code>af29d31</code>, 11:13 CET):</strong> Jenkins Build #3 reached the <code>CRITICAL</code> gate and correctly blocked <code>org.springframework:spring-webflux</code> <code>6.2.19</code> (<code>CVE-2026-47890</code>, <code>CVE-2026-47892</code>, fixed only in Spring 7.0.9). Documented acceptance in <code>.trivyignore</code> with <code>--ignorefile .trivyignore</code>.</li>
+<li><strong>2026-12-03 (commit <code>0946023</code>, 11:23 CET):</strong> Jenkins Build #4 failed in <code>Deploy to EKS</code> (<code>dial tcp 10.0.1.10:443: i/o timeout</code>). Fixed by adding <code>aws_vpc_security_group_ingress_rule.eks_from_jenkins_443</code> in <code>terraform/shopops/jenkins/main.tf</code>. Build #5 succeeded end-to-end (<code>Finished: SUCCESS</code>, tag <code>5</code>, Helm rev <code>4</code>). GitHub webhook delivery showed a green tick; Build #6 auto-started and was <strong>reported by the student</strong> as succeeded (console <span class="t wn">NOT VERIFIED</span>). Build #2: <span class="t wn">NOT VERIFIED</span>.</li>
+<li><strong>2026-12-04 (before commit <code>807c0c8</code>, 21:53 CET):</strong></li>
+<li>Network calls to <code>iam.amazonaws.com</code> and <code>sts.us-east-1.amazonaws.com</code> timed out (<code>Read timeout on endpoint URL</code>) on a throttled mobile hotspot; resolved by switching to 5G.</li>
+<li><code>helm pull</code> failed because the saved <code>prometheus-community</code> Helm repo entry stored an expired ephemeral <code>--ca-file</code> path (<code>/var/folders/.../proxy_cert_*.pem</code>); resolved by removing and re-adding the repo with the active proxy CA bundle.</li>
+<li><strong>2026-12-04 (commit <code>bcf1436</code>, 23:47 CET):</strong> <code>kubectl port-forward</code> to <code>monitoring-grafana</code> failed (<code>connection refused</code>); <code>kubectl describe pod</code> showed <code>OOMKilled</code> (<code>Exit Code 137</code>) at <code>256Mi</code> memory limit and liveness timeouts at <code>200m</code> CPU limit. Fixed by raising limits to <code>500m</code> CPU / <code>512Mi</code> memory (<code>bcf1436</code>); student ran the upgrade and <strong>reported by the student</strong> that it worked (output <span class="t wn">NOT VERIFIED</span>). Two <code>gp3</code> volumes (<code>5 GiB</code>, <code>2 GiB</code>) were <code>in-use</code>, and <code>chaos-test</code> reached <code>CrashLoopBackOff</code>; whether <code>ChaosTestPodCrashLoopBackOff</code> reached <code>Firing</code> is <span class="t wn">NOT VERIFIED</span>.</li>
+<li><strong>2026-12-05 (commits <code>cc84ef9</code> 08:47 CET → <code>15897cc</code> 08:56 CET):</strong> <code>terraform apply</code> on <code>terraform/shopops/serverless</code> failed on <code>aws_s3_bucket.incidents</code> (<code>AccessDenied</code> on <code>s3:GetBucketObjectLockConfiguration</code> via SCP <code>p-nxilesyt</code>). Fixed by managing <code>shopops-incidents-&lt;ACCOUNT_ID&gt;-us-east-1</code> via AWS CLI in <code>scripts/bootstrap-state.sh</code>.</li>
+</ul>
+<hr />
+<h2>3. Root Causes</h2>
+<ol>
+<li><strong>EKS Extended Support:</strong> Project brief referenced <code>1.30</code>; AWS moved <code>1.32–1.34</code> into Extended Support (<code>6×</code> control-plane cost).</li>
+<li><strong>Jenkins Built-In Node Offline:</strong> Default <code>Free Temp Space</code> monitor threshold (&gt;1 GiB) exceeded <code>/tmp</code> <code>tmpfs</code> (~950 MiB on 2 GiB <code>t3.small</code>).</li>
+<li><strong>Jenkins Build #1 Trivy Failure:</strong> <code>trivy image</code> extracted the ~950+ MiB Java DB inside <code>/tmp</code> <code>tmpfs</code> by default instead of the 30 GiB EBS root volume.</li>
+<li><strong>EKS Private Endpoint Timeout:</strong> <code>shopops-eks</code> has <code>endpointPrivateAccess = true</code>, so VPC-internal DNS resolves the API server to <code>10.0.1.10:443</code>, which the cluster SG blocked from Jenkins SG.</li>
+<li><strong>Hotspot Timeouts:</strong> Throttled mobile uplink dropped/timed out TLS requests to <code>sts</code>/<code>iam</code>.</li>
+<li><strong>Helm Repo Stale CA File:</strong> <code>helm repo add --ca-file "$SSL_CERT_FILE"</code> persisted a per-invocation temp CA path into <code>repositories.yaml</code>.</li>
+<li><strong>Grafana <code>OOMKilled</code>:</strong> Grafana <code>13.3.2</code> + <code>k8s-sidecar</code> loading 35 built-in dashboards + Bleve unified-storage indexing exceeded <code>256Mi</code> RAM (<code>GOMEMLIMIT: 230MiB</code>) and throttled at <code>200m</code> CPU.</li>
+<li><strong>S3 Object Lock SCP:</strong> Learner Lab SCP <code>p-nxilesyt</code> explicitly denies <code>s3:GetBucketObjectLockConfiguration</code>, which <code>hashicorp/aws v5.100.0</code> calls automatically on <code>aws_s3_bucket</code> create/refresh.</li>
+</ol>
+<hr />
+<h2>4. What Went Well</h2>
+<ul>
+<li>Pre-apply FinOps checks (<code>describe-cluster-versions</code>, <code>simulate-principal-policy</code>) prevented the <code>$0.60/hr</code> Extended Support trap and caught IAM/EKS <code>LabRole</code> conflicts early.</li>
+<li><strong>Build #3 Trivy <code>CRITICAL</code> gate:</strong> Worked as designed (existed from <code>26a738f</code>), blocking <code>spring-webflux</code> <code>CVE-2026-47890</code> and <code>CVE-2026-47892</code>, leading to documented risk acceptance in <code>.trivyignore</code> (<code>af29d31</code>, caveat: <code>spring-cloud-gateway-webflux</code> internals not audited).</li>
+<li>Scoped Kubernetes RBAC (<code>jenkins-deployer</code>) + IMDSv2 hop-limit <code>2</code> avoided custom IAM roles.</li>
+<li>Clean teardown ordering kept total reported spend around <code>$1</code> of <code>$50</code> (final budget <span class="t wn">NOT VERIFIED</span>).</li>
+</ul>
+<h2>5. What Went Wrong</h2>
+<ul>
+<li>Initial <code>/tmp</code> <code>tmpfs</code> size on AL2023 <code>t3.small</code> was overlooked for both Jenkins' node monitor and Trivy's Java DB extraction.</li>
+<li>Initial Grafana resource limits (<code>200m</code> / <code>256Mi</code>) were undersized for Grafana 13.3.2 sidecar indexing.</li>
+<li><code>aws_s3_bucket</code> in Terraform was not tested against Learner Lab's SCP before <code>apply</code> (unlike the state bucket, which used AWS CLI from Day 1).</li>
+</ul>
+<hr />
+<h2>6. Action Items</h2>
+<ul>
+<li>[x] Pin EKS <code>1.35</code> (Standard Support) in <code>terraform/shopops/cluster/variables.tf</code>.</li>
+<li>[x] Document the <code>100MiB</code> Jenkins <code>Free Temp Space</code> monitor fix in <code>docs/jenkins-setup.md</code> and keep <code>TMPDIR</code>/<code>TRIVY_CACHE_DIR</code> under <code>/var/lib/jenkins/</code> in <code>Jenkinsfile</code>.</li>
+<li>[x] Keep <code>eks_from_jenkins_443</code> in <code>terraform/shopops/jenkins/main.tf</code> (destroyed before cluster).</li>
+<li>[x] Keep Grafana limits at <code>500m</code> CPU / <code>512Mi</code> memory in <code>deploy/monitoring/values.yaml</code>.</li>
+<li>[x] Manage all persistent S3 buckets via AWS CLI in <code>scripts/bootstrap-state.sh</code> (<code>docs/learner-lab-notes.md</code> §12).</li>
+</ul></div></section>
+<section id="p4"><h2><i>04</i>Learner Lab workarounds</h2><div><p>Summary of AWS Academy Learner Lab constraints encountered and how ShopOps handles them (all in <code>us-east-1</code>, personal spending ceiling <code>$35</code> / lab cap <code>$50</code>).</p>
+<h2>1. Networking: Public Subnets Only, No NAT Gateway</h2>
+<ul>
+<li><strong>Constraint:</strong> NAT Gateways incur hourly + data-processing charges and persist billing across session stops; upstream <code>terraform/lib/vpc</code> enables NAT Gateways and places nodes in private subnets.</li>
+<li><strong>Workaround:</strong> <code>terraform/shopops/cluster</code> creates a dedicated VPC (<code>10.0.0.0/16</code>) with an Internet Gateway and 2 public subnets (<code>us-east-1a</code>, <code>us-east-1b</code>, avoiding <code>us-east-1e</code> which can reject EKS control-plane placement) with <code>map_public_ip_on_launch = true</code> and <code>kubernetes.io/role/elb = "1"</code>.</li>
+</ul>
+<h2>2. IAM: Reusing <code>LabRole</code> (No New IAM Roles or OIDC/IRSA)</h2>
+<ul>
+<li><strong>Constraint:</strong> Learner Lab blocks <code>iam:CreateRole</code>, <code>iam:CreateUser</code>, and <code>iam:GetPolicy</code> (via <code>Pvoclabs2</code>), so Terraform cannot create EKS cluster, node, or IRSA roles.</li>
+<li><strong>Workaround:</strong> Reuse the pre-created <code>arn:aws:iam::&lt;ACCOUNT_ID&gt;:role/LabRole</code> for both the EKS cluster (<code>role_arn</code>) and the managed node group (<code>node_role_arn</code>).</li>
+</ul>
+<h2>3. EKS Kubernetes Version: Standard Support Only</h2>
+<ul>
+<li><strong>Constraint:</strong> Kubernetes <code>1.30</code> (from the brief) is retired, and <code>1.32</code>–<code>1.34</code> (including <code>1.33</code> in upstream Terraform) are in <strong>Extended Support</strong> (<code>$0.60/hr</code> control plane instead of <code>$0.10/hr</code>).</li>
+<li><strong>Workaround:</strong> Pin <code>kubernetes_version = "1.35"</code> (Standard Support until <code>2027-03-27</code>, <code>$0.10/hr</code>, and within +/-1 minor-version skew of local <code>kubectl v1.34.1</code>).</li>
+</ul>
+<h2>4. <code>aws-ebs-csi-driver</code> Add-on Without IRSA</h2>
+<ul>
+<li><strong>Constraint:</strong> Standard <code>aws-ebs-csi-driver</code> setups use an IRSA role (<code>service_account_role_arn</code>), which cannot be created in Learner Lab.</li>
+<li><strong>Workaround:</strong> Verified <code>LabRole</code> already allows <code>ec2:{Create,Delete,Attach,Detach,Describe,Modify}Volume</code> and <code>ec2:CreateTags</code>. Omit <code>service_account_role_arn</code> on the add-on and set <code>http_put_response_hop_limit = 2</code> (IMDSv2) on the node launch template so <code>ebs-csi-controller</code> (and <code>cart</code> pods for DynamoDB) inherit <code>LabRole</code> from the EC2 instance profile.</li>
+</ul>
+<h2>5. EKS Access Entries: HCL ARN Parsing &amp; Node Role Separation</h2>
+<ul>
+<li><strong>Constraint:</strong>
+  1. <code>data.aws_iam_session_context</code> calls <code>iam:GetRole</code> on <code>voclabs</code>, which Learner Lab's <code>Pvoclabs2</code> explicitly denies (<code>AccessDenied</code>).
+  2. EKS Managed Node Groups automatically create an <code>EC2_LINUX</code> access entry for <code>LabRole</code>, and AWS allows only <strong>one</strong> access entry per principal ARN per cluster — adding a <code>STANDARD</code> entry for <code>LabRole</code> conflicts with node registration.</li>
+<li><strong>Workaround:</strong>
+  1. Parse <code>data.aws_caller_identity.current.arn</code> (<code>arn:aws:sts::&lt;acct&gt;:assumed-role/voclabs/&lt;session&gt;</code>) in HCL locals into <code>arn:aws:iam::&lt;acct&gt;:role/voclabs</code>, and attach <code>AmazonEKSClusterAdminPolicy</code> only to <code>voclabs</code>.
+  2. Leave <code>LabRole</code> without a <code>STANDARD</code> access entry so EKS manages its <code>EC2_LINUX</code> node entry cleanly; Jenkins deploy access will use Kubernetes RBAC (<code>ServiceAccount</code>).</li>
+</ul>
+<h2>6. Terraform Provider Plugin Mirror (Proxy TLS Certificate)</h2>
+<ul>
+<li><strong>Constraint:</strong> Inside the local <code>antigravity CA</code> proxy environment on macOS, the Terraform CLI Go binary (<code>darwin_amd64</code>) uses Apple Keychain rather than <code>SSL_CERT_FILE</code>, causing <code>x509</code> trust errors against <code>registry.terraform.io</code>.</li>
+<li><strong>Workaround:</strong> Download and SHA256-verify <code>hashicorp/aws v5.100.0</code> (<code>darwin_amd64</code>) via <code>curl</code> (which honors <code>CURL_CA_BUNDLE</code>) into <code>~/.terraform.d/plugins/</code> and run <code>terraform init -plugin-dir="$HOME/.terraform.d/plugins"</code>.</li>
+</ul>
+<h2>7. Session Lifecycle &amp; State Persistence</h2>
+<ul>
+<li><strong>Constraint:</strong> Only EC2 instances stop at session end; EKS control planes, Load Balancers, and EBS volumes keep billing.</li>
+<li><strong>Workaround:</strong> Remote state lives outside Terraform in <code>shopops-tfstate-&lt;ACCOUNT_ID&gt;-us-east-1</code> + <code>shopops-tfstate-lock</code> (via <code>scripts/bootstrap-state.sh</code>). Persistent resources (<code>terraform/shopops/persistent</code>: ECR + DynamoDB) stay alive (<code>$0/hr</code> idle), while <code>terraform/shopops/cluster</code> is created per session and destroyed cleanly via <code>scripts/teardown.sh</code> + <code>scripts/session-end.sh</code>.</li>
+</ul>
+<h2>8. Upstream Helm Chart Opt-in Probes &amp; DB Resources</h2>
+<ul>
+<li><strong>Constraint:</strong> The upstream <code>src/{ui,catalog,cart,orders,checkout}/chart/</code> templates hardcode only <code>readinessProbe</code> (no <code>livenessProbe</code> or <code>startupProbe</code> values), and the in-cluster DB templates (<code>mysql</code>, <code>postgresql</code>, <code>rabbitmq</code>, <code>redis</code>) omit container <code>resources:</code> blocks, which risks unbounded memory use on <code>2 x t3.medium</code> nodes.</li>
+<li><strong>Workaround:</strong> Added opt-in <code>livenessProbe</code>, <code>startupProbe</code>, and DB <code>resources</code> blocks to the chart templates with empty <code>{}</code> defaults in each <code>values.yaml</code> (preserving upstream defaults) and configured safe probe timings + bounded DB resources in <code>deploy/values/*.yaml</code>.</li>
+</ul>
+<h2>9. Accepted Risks (Trivy <code>.trivyignore</code>)</h2>
+<ul>
+<li><strong>CVEs &amp; Library:</strong> <code>CVE-2026-47890</code> and <code>CVE-2026-47892</code> in <code>org.springframework:spring-webflux</code> <code>6.2.19</code> (transitive via <code>spring-boot-starter-webflux</code> and <code>spring-cloud-gateway-webflux</code> <code>4.2.1</code> in <code>src/ui/pom.xml</code>).</li>
+<li><strong>Why Accepted:</strong> Fix requires upgrading to Spring Framework <code>7.0.9</code> (major Spring 7 / Spring Boot 4 upgrade), which is not applied to avoid breaking the application. Accepted on <code>3 Dec 2026</code> via <code>.trivyignore</code> (<code>--ignorefile .trivyignore</code> on the CRITICAL gate only).</li>
+<li><strong>Runtime Context &amp; Caveat:</strong> In <code>src/ui</code>, no <code>RouterFunction</code> functional endpoints exist, and the <code>/chat</code> SSE endpoint (<code>ChatController</code>) is disabled at runtime by <code>app.chat.enabled: false</code> in <code>deploy/values/ui.yaml</code>. Caveat: <code>spring-cloud-gateway-webflux</code> internals were not audited.</li>
+<li><strong>Review-by:</strong> Next Spring Boot / Spring Framework minor or major upgrade.</li>
+</ul>
+<h2>10. Step 4 Jenkins CI/CD Fixes on <code>t3.small</code> &amp; Private EKS</h2>
+<ul>
+<li><strong><code>/tmp</code> <code>tmpfs</code> (~950 MiB) Exhaustion:</strong> Amazon Linux 2023 on a <code>t3.small</code> (2 GiB RAM) mounts <code>/tmp</code> as a ~950 MiB <code>tmpfs</code>. This triggered both (a) Jenkins marking the Built-In Node offline under the default <code>Free Temp Space</code> monitor (fixed in Jenkins UI by lowering the threshold to <code>100MiB</code> and bringing the node online) and (b) Trivy failing during Java DB extraction (<code>no space left on device</code>).</li>
+<li><strong>Trivy Temp &amp; Persistent Cache on Root Disk:</strong> Moved <code>TMPDIR=/var/lib/jenkins/tmp</code> and <code>TRIVY_CACHE_DIR=/var/lib/jenkins/trivy-cache</code> into a stage-level <code>environment</code> block in <code>Jenkinsfile</code>'s <code>Trivy Scan</code> stage (30 GiB EBS root disk), cleaning <code>/var/lib/jenkins/tmp/*</code> in <code>post { always }</code> while keeping <code>trivy-cache</code> across builds so the DB downloads only once.</li>
+<li><strong>Private EKS Endpoint Reachability (<code>10.0.1.10:443: i/o timeout</code>):</strong> Because <code>shopops-eks</code> has <code>endpointPrivateAccess = true</code>, pods/EC2 inside the VPC resolve the EKS API hostname to private IP <code>10.0.1.10:443</code>. Added <code>aws_vpc_security_group_ingress_rule.eks_from_jenkins_443</code> in <code>terraform/shopops/jenkins/main.tf</code> allowing TCP <code>443</code> from the Jenkins SG into the EKS cluster SG (destroyed first by <code>scripts/teardown.sh</code>).</li>
+<li><strong>Accepted Spring Risk:</strong> Documented <code>CVE-2026-47890</code> and <code>CVE-2026-47892</code> in <code>.trivyignore</code> and passed <code>--ignorefile .trivyignore</code> to the <code>CRITICAL</code> gate in <code>Jenkinsfile</code> (see Section 9 above).</li>
+</ul>
+<h2>11. Step 5 Monitoring (<code>kube-prometheus-stack</code> <code>94.5.0</code>) CRD Fallback</h2>
+<ul>
+<li><strong>Constraint:</strong> Prometheus Operator CRDs exceed the 262,144-byte <code>kubectl.kubernetes.io/last-applied-configuration</code> client-side annotation limit; if Helm 4 fails on CRD size/ownership during install/upgrade, pre-apply CRDs with Server-Side Apply:
+  <code>bash
+  helm show crds prometheus-community/kube-prometheus-stack --version 94.5.0 | kubectl apply --server-side --force-conflicts -f -</code>
+  then re-run <code>helm upgrade --install</code> with <code>--skip-crds</code>.</li>
+</ul>
+<h2>12. Step 6 S3 Bucket Object Lock SCP Restriction</h2>
+<ul>
+<li><strong>Constraint:</strong> The Learner Lab SCP (<code>p-nxilesyt</code>) explicitly denies <code>s3:GetBucketObjectLockConfiguration</code>, which <code>hashicorp/aws 5.100.0</code> calls automatically on <code>aws_s3_bucket</code> create/refresh.</li>
+<li><strong>Workaround:</strong> Create and configure S3 buckets (<code>shopops-tfstate-*</code> and <code>shopops-incidents-*</code>) via AWS CLI in <code>scripts/bootstrap-state.sh</code> (AES256 encryption, all 4 public access blocks, 30-day lifecycle) instead of Terraform <code>aws_s3_bucket</code>, and pass the bucket name to Lambda via a plain Terraform local.</li>
+</ul></div></section>
+<section id="p5"><h2><i>05</i>FinOps and security model</h2><div><h2>1. FinOps Cost Model (Region <code>us-east-1</code>)</h2>
+<h3>Active Per-Session Resources (Destroyed by <code>./scripts/teardown.sh</code>)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Pricing Basis (Approximate)</th>
+<th>Hourly Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EKS Control Plane (<code>shopops-eks</code> v1.35 Standard Support)</td>
+<td>Flat per-cluster</td>
+<td><code>~$0.1000/hr</code></td>
+</tr>
+<tr>
+<td>EKS Managed Nodes (<code>2 × t3.medium</code> On-Demand)</td>
+<td><code>2 × ~$0.0416/hr</code></td>
+<td><code>~$0.0832/hr</code></td>
+</tr>
+<tr>
+<td>Node Root EBS (<code>2 × 20 GiB gp3</code>)</td>
+<td><code>40 GiB × $0.08/GB-mo ÷ 730</code></td>
+<td><code>~$0.0044/hr</code></td>
+</tr>
+<tr>
+<td>UI Classic Load Balancer (<code>Service/ui</code>)</td>
+<td>ELB hourly + LCU/GB</td>
+<td><code>~$0.0225/hr</code></td>
+</tr>
+<tr>
+<td><strong>Cluster + App Subtotal</strong></td>
+<td></td>
+<td><strong><code>~$0.21/hr</code></strong></td>
+</tr>
+<tr>
+<td>Jenkins EC2 (<code>1 × t3.small</code>, optional per session)</td>
+<td>On-Demand EC2</td>
+<td><code>~$0.0208/hr</code></td>
+</tr>
+<tr>
+<td>Jenkins EBS (<code>30 GiB gp3</code>) + Ephemeral Public IPv4</td>
+<td>Storage + IPv4 (<code>$0.005/hr</code>)</td>
+<td><code>~$0.0083/hr</code></td>
+</tr>
+<tr>
+<td>Monitoring EBS (<code>5 GiB + 2 GiB gp3</code>, optional)</td>
+<td><code>7 GiB gp3</code></td>
+<td><code>~$0.0008/hr</code></td>
+</tr>
+<tr>
+<td>T3 Unlimited Burst Credits (10m CPU stress)</td>
+<td><code>~0.37</code> surplus vCPU-hr × <code>$0.05</code> (if credits exhausted)</td>
+<td><code>&lt; $0.02</code> one-off</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Persistent Resources (<code>$0/hr</code> Idle, Never Destroyed by <code>teardown.sh</code>)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Purpose</th>
+<th>Why Persistent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shopops-tfstate-&lt;ACCOUNT_ID&gt;-us-east-1</code> (S3)</td>
+<td>Terraform remote state (versioned, AES256)</td>
+<td>Preserves state across rebuilds/teardowns</td>
+</tr>
+<tr>
+<td><code>shopops-tfstate-lock</code> (DynamoDB)</td>
+<td>Terraform state lock (<code>PAY_PER_REQUEST</code>)</td>
+<td>Zero idle cost; no RCUs/WCUs reserved</td>
+</tr>
+<tr>
+<td>5 ECR repositories (<code>retail-*</code>)</td>
+<td>App images (<code>scan_on_push</code>, keep-10 lifecycle)</td>
+<td>Avoids rebuilding from scratch; tiny storage</td>
+</tr>
+<tr>
+<td><code>shopops-carts</code> &amp; <code>shopops-incidents</code> (DynamoDB)</td>
+<td>Persistent cart &amp; incident audit records (<code>PAY_PER_REQUEST</code>)</td>
+<td>Retains demo evidence &amp; zero idle cost</td>
+</tr>
+<tr>
+<td><code>shopops-incidents-&lt;ACCOUNT_ID&gt;-us-east-1</code> (S3)</td>
+<td>Incident JSON archive (30-day lifecycle)</td>
+<td>Complements DynamoDB audit trail</td>
+</tr>
+<tr>
+<td><code>shopops-alerts</code> (SNS), <code>shopops-incident-handler</code> (Lambda <code>python3.13</code>), <code>/aws/lambda/...</code> (Logs 7d), <code>shopops-test-alarm</code></td>
+<td>Serverless incident pipeline</td>
+<td>Zero idle compute cost</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Per-Session FinOps Routine</h3>
+<ol>
+<li><strong>Start:</strong> Run <code>./scripts/session-start.sh</code>, verify <code>CLEAN: 0 billable non-persistent resources found</code>, record Learner Lab budget (<code>$35</code> personal ceiling / <code>$50</code> lab cap).</li>
+<li><strong>Apply:</strong> Build only needed modules (<code>cluster</code>, optionally <code>jenkins</code>), tracking session timer (~4h).</li>
+<li><strong>Teardown:</strong> Always run <code>./scripts/teardown.sh</code> (deletes <code>load-test</code>, <code>retail</code> LB, <code>monitoring</code> + PVCs, waits for AWS LBs &amp; CSI EBS volumes to vanish, destroys <code>jenkins</code> first then <code>cluster</code>, and runs <code>./scripts/session-end.sh</code> verifying exit <code>0</code> / <code>CLEAN</code>).</li>
+<li><strong>Spend:</strong> Learner Lab bar showed <strong><code>about $1 of $50</code></strong> before Step 7; final post-Step-7 budget bar: <strong><span class="t wn">NOT VERIFIED</span></strong>.</li>
+<li><strong>EKS <code>upgrade_policy</code>:</strong> New EKS clusters default to <code>upgrade_policy.support_type = EXTENDED</code> in AWS; this only bills the Extended Support rate after <code>1.35</code> leaves Standard Support (around March 2027). A possible future improvement is setting <code>upgrade_policy { support_type = "STANDARD" }</code> explicitly in Terraform.</li>
+</ol>
+<hr />
+<h2>2. Security Choices &amp; Honest Limits</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Implementation</th>
+<th>Purpose</th>
+<th>Honest Limit / Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>IAM Role Reuse (<code>LabRole</code>)</strong></td>
+<td>Node group, EBS CSI, <code>cart</code> pod, Jenkins EC2, and Lambda all reuse <code>LabRole</code>.</td>
+<td>Complies with Learner Lab ban on <code>iam:CreateRole</code>.</td>
+<td>Broad shared permissions (<code>LabRole</code> gives nodes/pods DynamoDB + EC2/ECR permissions instead of per-pod least-privilege IRSA).</td>
+</tr>
+<tr>
+<td><strong>IMDSv2 Hop Limit = 2</strong></td>
+<td><code>http_tokens = "required"</code>, <code>http_put_response_hop_limit = 2</code> on <code>eks_nodes</code> LT.</td>
+<td>Required so container pods can fetch <code>LabRole</code> credentials without static keys.</td>
+<td>Any pod in the cluster on those nodes can reach IMDSv2 and assume <code>LabRole</code>.</td>
+</tr>
+<tr>
+<td><strong>Zero Keys in Git</strong></td>
+<td><code>.gitignore</code> blocks <code>*.tfstate*</code>, <code>*.tfvars</code>, <code>*kubeconfig*</code>, <code>.env*</code>, <code>lambda/**/build/</code>, <code>*.zip</code>.</td>
+<td>Keeps public GitHub fork safe from credential leaks.</td>
+<td>Upstream <code>src/checkout/.env</code> (<code>TEST=&lt;MASKED&gt;</code>) remains tracked; <code>&lt;ACCOUNT_ID&gt;</code> appears in Terraform <code>backend.tf</code> and bucket names in the public repo (an AWS account ID is an identifier, not a secret; no credentials were ever committed).</td>
+</tr>
+<tr>
+<td><strong>Scoped Jenkins RBAC</strong></td>
+<td><code>ServiceAccount/jenkins-deployer</code> + <code>Role</code> in namespace <code>retail</code> only (<code>deploy/jenkins/jenkins-rbac.yaml</code>).</td>
+<td>Avoids cluster-admin in Jenkins and avoids <code>LabRole</code> EKS Access Entry conflict.</td>
+<td>Static <code>ServiceAccount</code> token stored in <code>~/.kube/shopops-jenkins-kubeconfig</code> (<code>chmod 600</code>) and Jenkins credentials instead of short-lived OIDC tokens.</td>
+</tr>
+<tr>
+<td><strong>Jenkins Network &amp; Access</strong></td>
+<td>Port <code>8080</code> restricted to <code>&lt;ADMIN_IP&gt;/32</code> + GitHub <code>hooks</code> CIDRs; NO SSH port 22; SSM Session Manager only.</td>
+<td>Eliminates SSH brute force and open Jenkins exposure.</td>
+<td>Uses plain HTTP <code>:8080</code> (no TLS cert/ALB) because public IP rotates every session without DNS/ACM.</td>
+</tr>
+<tr>
+<td><strong>Container Supply Chain (<code>Trivy</code>)</strong></td>
+<td><code>HIGH</code> non-blocking report + <code>CRITICAL --ignore-unfixed</code> gate in <code>Jenkinsfile</code>; <code>.trivyignore</code> documents accepted CVEs.</td>
+<td>Blocks fixable critical vulnerabilities before pushing to ECR.</td>
+<td><code>CVE-2026-47890</code> &amp; <code>CVE-2026-47892</code> (<code>spring-webflux 6.2.19</code>) accepted; <code>spring-cloud-gateway-webflux</code> internals were not audited.</td>
+</tr>
+<tr>
+<td><strong>Public ECR Base Images</strong></td>
+<td><code>load-test</code> and <code>chaos-test</code> use <code>public.ecr.aws/docker/library/*</code>.</td>
+<td>Avoids unauthenticated Docker Hub rate limits.</td>
+<td>Upstream retail app images (<code>ui</code>, <code>catalog</code>, etc.) rely on upstream AWS ECR public images unless rebuilt by Jenkins.</td>
+</tr>
+<tr>
+<td><strong>EKS API Endpoint</strong></td>
+<td><code>endpointPublicAccess = true</code> (<code>0.0.0.0/0</code>), <code>endpointPrivateAccess = true</code> (with Jenkins SG → Cluster SG <code>443</code>).</td>
+<td>Allows Mac terminal access despite rotating home/mobile IPs while Jenkins reaches <code>10.0.1.10:443</code>.</td>
+<td>Public API endpoint is internet-reachable (protected by AWS IAM / K8s RBAC auth, not CIDR allowlisted).</td>
+</tr>
+<tr>
+<td><strong>Data Encryption &amp; Public Blocks</strong></td>
+<td>S3 buckets enforce <code>AES256</code> + all 4 <code>PublicAccessBlock</code> flags; <code>gp3</code> StorageClass sets <code>encrypted: "true"</code>.</td>
+<td>Protects stored <code>.tfstate</code>, incident JSONs, and Prometheus/Grafana EBS volumes.</td>
+<td><code>src/ui</code> Classic ELB serves HTTP <code>:80</code> without HTTPS/TLS.</td>
+</tr>
+</tbody>
+</table></div></div></section>
+<section id="p6"><h2><i>06</i>Commands reference</h2><div><p>Commands actually used across ShopOps, grouped by CLI tool with one-line purpose (<code>&lt;ACCOUNT_ID&gt;</code> masked).</p>
+<hr />
+<h2>AWS CLI (<code>--region us-east-1 --cli-connect-timeout 10 --cli-read-timeout 15 --no-cli-pager</code>)</h2>
+<ul>
+<li><code>aws sts get-caller-identity --output json</code> — Verify active Learner Lab account, <code>voclabs</code> role ARN, and credential validity.</li>
+<li><code>aws iam get-role --role-name LabRole --query 'Role.Arn' --output text</code> — Confirm <code>LabRole</code> exists and retrieve its ARN.</li>
+<li><code>aws iam simulate-principal-policy --policy-source-arn ... --action-names ...</code> — Read-only permission verification for <code>voclabs</code> and <code>LabRole</code>.</li>
+<li><code>aws eks describe-cluster-versions --output table</code> — List available EKS versions and Standard vs Extended Support end dates.</li>
+<li><code>aws eks describe-addon-versions --addon-name metrics-server --kubernetes-version 1.35</code> — Find managed <code>metrics-server</code> add-on version compatible with K8s <code>1.35</code>.</li>
+<li><code>aws eks describe-cluster --name shopops-eks</code> / <code>describe-nodegroup</code> / <code>describe-addon</code> / <code>list-access-entries</code> — Verify live EKS cluster, nodes, add-ons, and IAM access entries.</li>
+<li><code>aws eks update-kubeconfig --region us-east-1 --name shopops-eks</code> — Configure local <code>~/.kube/config</code> for <code>kubectl</code> and <code>helm</code>.</li>
+<li><code>aws ecr describe-repositories</code> — Verify the 5 <code>retail-*</code> ECR repositories and <code>scanOnPush</code>.</li>
+<li><code>aws dynamodb describe-table --table-name shopops-carts</code> / <code>aws dynamodb scan --table-name shopops-carts --limit 10</code> — Inspect DynamoDB schema/GSI and live cart items.</li>
+<li><code>aws dynamodb scan --table-name shopops-incidents --limit 10</code> — Verify stored <code>ALARM</code> and <code>resolved</code> incident items.</li>
+<li><code>aws s3api head-bucket</code> / <code>create-bucket</code> / <code>put-bucket-encryption</code> / <code>put-public-access-block</code> / <code>put-bucket-lifecycle-configuration</code> — Idempotently create and harden S3 buckets outside Terraform.</li>
+<li><code>aws s3 ls s3://shopops-incidents-&lt;ACCOUNT_ID&gt;-us-east-1/incidents/ --recursive</code> — List JSON incident files written by Lambda.</li>
+<li><code>aws ec2 describe-instances</code> / <code>describe-instance-status</code> / <code>get-console-output</code> — Check Jenkins EC2 health and cloud-init bootstrap progress.</li>
+<li><code>aws ec2 describe-security-groups --group-ids ...</code> — Verify Jenkins SG <code>8080</code> rules and EKS cluster SG TCP <code>443</code> rule.</li>
+<li><code>aws ec2 describe-volumes --filters "Name=tag-key,Values=ebs.csi.aws.com/cluster"</code> — Confirm CSI EBS volumes exist / are deleted on teardown.</li>
+<li><code>aws ssm describe-instance-information</code> / <code>aws ssm start-session --target &lt;id&gt;</code> — Verify SSM registration and open shell without SSH.</li>
+<li><code>aws sns list-subscriptions-by-topic --topic-arn ...</code> — Confirm Lambda subscription to <code>shopops-alerts</code>.</li>
+<li><code>aws lambda get-function-configuration --function-name shopops-incident-handler</code> — Verify Lambda <code>Active</code> state, <code>python3.13</code>, <code>128MB</code>, <code>15s</code>, <code>LabRole</code>.</li>
+<li><code>aws logs describe-log-groups</code> / <code>describe-log-streams</code> / <code>get-log-events</code> — Inspect 7-day retention and Lambda execution logs.</li>
+<li><code>aws cloudwatch describe-alarms</code> / <code>set-alarm-state</code> / <code>describe-alarm-history</code> — Trigger <code>shopops-test-alarm</code> and inspect state transitions.</li>
+</ul>
+<h2>Terraform</h2>
+<ul>
+<li><code>terraform -chdir="terraform/shopops/&lt;mod&gt;" init -plugin-dir="$HOME/.terraform.d/plugins"</code> — Initialize remote S3 backend using local AWS provider mirror.</li>
+<li><code>terraform fmt "terraform/shopops/&lt;mod&gt;"</code> &amp; <code>terraform -chdir="..." validate -no-color</code> — Format HCL files and validate configuration syntax.</li>
+<li><code>terraform -chdir="..." plan -input=false -no-color</code> — Preview additions/changes/destructions safely before applying.</li>
+<li><code>terraform -chdir="..." apply -auto-approve -input=false -no-color</code> — Provision resources in <code>persistent</code>, <code>serverless</code>, <code>cluster</code>, or <code>jenkins</code>.</li>
+<li><code>terraform -chdir="terraform/shopops/serverless" state rm aws_s3_bucket.incidents</code> — Detach incidents bucket from TF state without deleting the live bucket.</li>
+<li><code>terraform -chdir="..." destroy -auto-approve -input=false</code> — Destroy ephemeral <code>jenkins</code> first, then <code>cluster</code> (via <code>scripts/teardown.sh</code>).</li>
+<li><code>terraform -chdir="..." output</code> — Print endpoints, instance IDs, Jenkins/webhook URLs, and resource names.</li>
+</ul>
+<h2><code>kubectl</code></h2>
+<ul>
+<li><code>kubectl get nodes -o wide</code> / <code>kubectl get pods -A</code> — Verify node readiness and system/workload pods.</li>
+<li><code>kubectl auth can-i '*' '*'</code> / <code>kubectl auth can-i update deployments -n retail --as=system:serviceaccount:retail:jenkins-deployer</code> — Verify admin and scoped RBAC rights.</li>
+<li><code>kubectl apply -f deploy/jenkins/jenkins-rbac.yaml</code> / <code>deploy/monitoring/storageclass-gp3.yaml</code> / <code>deploy/monitoring/rules/</code> — Apply RBAC, StorageClass, and Alert rules.</li>
+<li><code>kubectl apply -f deploy/monitoring/chaos-test-pod.yaml</code> / <code>kubectl delete -f ...</code> — Trigger and clean up <code>CrashLoopBackOff</code> test pod.</li>
+<li><code>kubectl apply -f deploy/loadtest/...</code> / <code>kubectl delete namespace load-test</code> — Run and clean up HPA load and node CPU stress workloads.</li>
+<li><code>kubectl get hpa -n retail</code> / <code>kubectl top nodes</code> — Observe Metrics Server API and HPA scaling (<code>2 → 5</code>).</li>
+<li><code>kubectl rollout status deployment/ui -n retail --timeout=180s</code> — Block until zero-downtime rollout completes.</li>
+<li><code>kubectl describe pod -n monitoring -l app.kubernetes.io/name=grafana</code> — Diagnose <code>OOMKilled</code> (<code>Exit Code 137</code>) and probe failures.</li>
+<li><code>kubectl port-forward -n monitoring svc/monitoring-grafana 3000:80</code> / <code>svc/monitoring-kube-prometheus-prometheus 9090:9090</code> — Access Grafana and Prometheus UIs locally without LoadBalancers.</li>
+<li><code>kubectl get secret monitoring-grafana -n monitoring -o jsonpath='{.data.admin-password}' | base64 --decode; echo</code> — Read Grafana's auto-generated admin password.</li>
+</ul>
+<h2>Helm (<code>v4.3.2</code>)</h2>
+<ul>
+<li><code>helm lint --strict "src/&lt;svc&gt;/chart" -f "deploy/values/&lt;svc&gt;.yaml"</code> — Offline strict lint of charts and values.</li>
+<li><code>helm template &lt;rel&gt; &lt;chart&gt; -n &lt;ns&gt; -f &lt;values&gt; --kube-version 1.35.0</code> — Render Kubernetes YAML offline for RBAC/probe/PVC inspection.</li>
+<li><code>helm repo add prometheus-community https://prometheus-community.github.io/helm-charts</code> / <code>helm repo update</code> / <code>helm search repo</code> / <code>helm pull</code> — Inspect pinned <code>kube-prometheus-stack</code> <code>94.5.0</code>.</li>
+<li><code>helm upgrade --install &lt;svc&gt; &lt;chart&gt; -n &lt;ns&gt; -f &lt;values&gt; --wait --timeout 5m</code> — Idempotently install/upgrade retail and monitoring releases.</li>
+<li><code>helm history ui -n retail</code> / <code>helm rollback ui 1 -n retail --wait</code> — Inspect release revisions and execute rollback drill.</li>
+</ul>
+<h2>Docker &amp; Trivy (local + <code>Jenkinsfile</code>)</h2>
+<ul>
+<li><code>docker build -t "${ECR_REPO}:${IMAGE_TAG}" -t "${ECR_REPO}:latest" --label "git.commit=${GIT_SHORT}" src/ui</code> — Build <code>retail-ui</code> image tagged with Jenkins build number.</li>
+<li><code>docker push "${ECR_REPO}:${IMAGE_TAG}"</code> — Push verified image to ECR after login via <code>aws ecr get-login-password</code>.</li>
+<li><code>docker rmi ... || true</code> — Clean up local build tags on Jenkins <code>t3.small</code> root disk.</li>
+<li><code>trivy image --severity HIGH --no-progress --exit-code 0 &lt;image&gt;</code> — Non-blocking <code>HIGH</code> vulnerability report.</li>
+<li><code>trivy image --severity CRITICAL --ignore-unfixed --ignorefile .trivyignore --no-progress --exit-code 1 &lt;image&gt;</code> — Blocking <code>CRITICAL</code> gate honoring documented <code>.trivyignore</code>.</li>
+</ul>
+<h2>Git</h2>
+<ul>
+<li><code>git clone https://github.com/abdelilah-wail/shopops.git .</code> — Clone student's fork.</li>
+<li><code>git status -uall --short</code> / <code>git diff</code> / <code>git ls-files</code> — Audit modified/tracked files before committing.</li>
+<li><code>git add -- ... &amp;&amp; git commit -m "..." &amp;&amp; git push origin main</code> — Atomic commits for each verified step (<code>c9ff369</code> through <code>2479257</code>).</li>
+<li><code>git log --format="%h | %ad | %s" --date=iso-strict</code> — Trace commit timeline and hashes.</li>
+</ul></div></section>
+<section id="p7"><h2><i>07</i>Evidence index</h2><div><p>Status of evidence artifacts across Steps 1–7. Per <code>docs/evidence/README.md</code>, screenshots containing <code>&lt;ACCOUNT_ID&gt;</code> or email are kept outside the public Git repo; only redacted text outputs and Grafana dashboard JSON belong in <code>docs/evidence/</code>.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Artifact / Screenshot</th>
+<th>Source / Command</th>
+<th>Verification Status</th>
+<th>Saved in <code>docs/evidence/</code>?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Step 1</td>
+<td>Session-start &amp; CLEAN check</td>
+<td><code>./scripts/session-start.sh</code></td>
+<td>VERIFIED in agent logs</td>
+<td>Pending text export</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Step 1</td>
+<td>Remote state S3 + DynamoDB lock</td>
+<td><code>./scripts/bootstrap-state.sh</code> + AWS Console</td>
+<td>VERIFIED in agent logs</td>
+<td>Pending text export</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Step 2</td>
+<td>Persistent ECR (5) + DynamoDB (2)</td>
+<td><code>terraform output</code> + <code>aws ecr describe-repositories</code></td>
+<td>VERIFIED in agent logs</td>
+<td>Pending text export</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Step 2</td>
+<td>EKS <code>1.35</code> Cluster &amp; <code>voclabs</code> Access</td>
+<td><code>aws eks describe-cluster</code> + <code>list-access-entries</code></td>
+<td>VERIFIED in agent logs</td>
+<td>Pending text export</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Step 2</td>
+<td>Nodes Ready &amp; <code>auth can-i</code></td>
+<td><code>kubectl get nodes -o wide</code> + <code>kubectl auth can-i '*' '*'</code></td>
+<td>VERIFIED (3 Dec pasted: 2 nodes Ready, <code>yes</code>)</td>
+<td>Kept outside repo / text pending</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Step 3</td>
+<td>All 10 <code>retail</code> pods &amp; <code>ui</code> LB URL</td>
+<td><code>./scripts/deploy-retail.sh</code> + <code>./scripts/retail-status.sh</code></td>
+<td>VERIFIED (3 Dec pasted: 10 Running; <code>catalog</code> 1 restart)</td>
+<td>Kept outside repo / text pending</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Step 3</td>
+<td>Live storefront browser + cart item</td>
+<td><code>http://&lt;ui-lb-hostname&gt;</code> screenshot</td>
+<td>VERIFIED (item added &amp; found in DynamoDB)</td>
+<td>Screenshot outside repo</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Step 3</td>
+<td><code>shopops-carts</code> DynamoDB items</td>
+<td><code>aws dynamodb scan --table-name shopops-carts</code></td>
+<td>VERIFIED in agent logs (2 items)</td>
+<td>Pending text export</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Step 3</td>
+<td>Rolling update + rollback</td>
+<td><code>helm upgrade</code> (<code>1.6.2</code> rev 2) + <code>helm rollback</code> (<code>1.6.3</code> rev 3)</td>
+<td>VERIFIED (3 Dec pasted <code>helm get manifest</code> &amp; rollback)</td>
+<td>Pending text export</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Step 4</td>
+<td>Jenkins Builds #3, #4, #5</td>
+<td>Jenkins Console Outputs (<code>#5</code>: <code>SUCCESS</code>, tag <code>5</code>, rev <code>4</code>, ~7s)</td>
+<td>VERIFIED (pasted consoles #3–#5); Build #2 <span class="t wn">NOT VERIFIED</span></td>
+<td>Screenshots outside repo</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Step 4</td>
+<td>Trivy scan &amp; <code>.trivyignore</code></td>
+<td><code>.trivyignore</code> + <code>Jenkinsfile</code> + Build #3/#5</td>
+<td>VERIFIED</td>
+<td>In repo</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Step 4</td>
+<td>GitHub Webhook &amp; Build #6</td>
+<td>GitHub Webhooks green tick; Build #6 auto-started</td>
+<td>Green tick VERIFIED; Build #6 reported by student (console <span class="t wn">NOT VERIFIED</span>)</td>
+<td>Screenshot outside repo</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Step 5</td>
+<td>Monitoring pods, 2× <code>gp3</code> volumes, Grafana fix</td>
+<td><code>kubectl get pods</code> + <code>2× gp3</code> (<code>5Gi</code>, <code>2Gi</code> <code>in-use</code>)</td>
+<td>Volumes VERIFIED; post-<code>bcf1436</code> upgrade <strong>reported by student</strong> (<span class="t wn">NOT VERIFIED</span> in output)</td>
+<td>Screenshot outside repo</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Step 5</td>
+<td>Grafana dashboard + JSON export</td>
+<td>Grafana UI → Share → Export JSON (<code>Namespace (Pods)</code>)</td>
+<td><span class="t wn">NOT VERIFIED</span></td>
+<td>Pending JSON export</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Step 5</td>
+<td><code>chaos-test</code> <code>CrashLoopBackOff</code> &amp; Alert</td>
+<td><code>kubectl get pods -n chaos-test</code> + Prometheus <code>/alerts</code></td>
+<td><code>CrashLoopBackOff</code> VERIFIED (pasted); <code>Firing</code> <span class="t wn">NOT VERIFIED</span></td>
+<td>Pending</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Step 6</td>
+<td>Serverless resources &amp; <code>test-incident-chain.sh</code></td>
+<td><code>./scripts/test-incident-chain.sh</code> (<code>ALARM</code> &amp; <code>resolved</code>)</td>
+<td>VERIFIED in agent logs</td>
+<td>Pending text export</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Step 7</td>
+<td><code>metrics-server</code> &amp; <code>kubectl top nodes</code></td>
+<td><code>aws eks describe-addon</code> + <code>kubectl top nodes</code> (<code>4–5%</code>)</td>
+<td>VERIFIED (5 Dec pasted)</td>
+<td>Pending text export</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Step 7</td>
+<td><code>ui</code> HPA scale (<code>2 → 5 → 2 → 4 → 2/2</code>)</td>
+<td><code>./scripts/hpa-test.sh</code> (<code>349%/499%</code> -&gt; <code>5</code> at 45s)</td>
+<td>VERIFIED (5 Dec pasted)</td>
+<td>Pending text export</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Step 7</td>
+<td>Node CPU alarm <code>ALARM → OK</code> &amp; Lambda</td>
+<td><code>./scripts/node-cpu-alarm-test.sh</code> (<code>09:16:05Z</code> / <code>09:20:05Z</code>)</td>
+<td>VERIFIED (5 Dec pasted)</td>
+<td>Pending text export</td>
+</tr>
+<tr>
+<td>20</td>
+<td>All</td>
+<td>Final teardown CLEAN + Learner Lab budget bar</td>
+<td><code>./scripts/teardown.sh</code> (15 destroyed) + <code>./scripts/session-end.sh</code> (<code>CLEAN</code>)</td>
+<td>Teardown &amp; <code>session-end.sh</code> VERIFIED (pasted); final budget <span class="t wn">NOT VERIFIED</span></td>
+<td>Screenshot outside repo</td>
+</tr>
+</tbody>
+</table></div></div></section>
+<section id="p8"><h2><i>08</i>Demo video script</h2><div><p><strong>Target duration:</strong> ~7 minutes. Show only components actually built and verified in ShopOps.</p>
+<hr />
+<h3>Scene 1 — Introduction &amp; FinOps Baseline (<code>0:00 – 0:50</code>, ~50s)</h3>
+<ul>
+<li><strong>Show:</strong> <code>docs/README-shopops.md</code> architecture overview + <code>./scripts/session-start.sh</code> output + Learner Lab budget bar (<code>$50</code> cap / <code>$35</code> personal ceiling).</li>
+<li><strong>Say:</strong> "Hi, this is ShopOps—our automated deployment of AWS's 5-microservice Retail Store app on Amazon EKS inside AWS Academy Learner Lab. Because Learner Lab has a $50 cap and 4-hour sessions, we start every session with <code>session-start.sh</code> to verify credentials and confirm zero leftover billable resources."</li>
+</ul>
+<h3>Scene 2 — Terraform Multi-Module Architecture &amp; EKS Cluster (<code>0:50 – 2:00</code>, ~70s)</h3>
+<ul>
+<li><strong>Show:</strong> <code>terraform/shopops/</code> directory (<code>persistent</code>, <code>serverless</code>, <code>cluster</code>, <code>jenkins</code>), <code>scripts/bootstrap-state.sh</code>, AWS Console/CLI showing ECR (5 repos), DynamoDB (<code>shopops-carts</code>, <code>shopops-incidents</code>, <code>shopops-tfstate-lock</code>), and EKS <code>shopops-eks</code> (<code>v1.35</code>, <code>2× t3.medium</code>, <code>aws-ebs-csi-driver</code>, <code>metrics-server</code>).</li>
+<li><strong>Say:</strong> "We split Terraform into persistent and ephemeral layers. <code>bootstrap-state.sh</code> manages our remote state and incidents S3 buckets via AWS CLI to bypass Learner Lab's SCP deny on <code>s3:GetBucketObjectLockConfiguration</code>. Notice we pinned Kubernetes 1.35 in Standard Support ($0.10/hr) rather than 1.30/1.33 to avoid the $0.60/hr Extended Support fee, and used IMDSv2 hop-limit 2 on nodes so pods inherit <code>LabRole</code> cleanly."</li>
+</ul>
+<h3>Scene 3 — Live Microservices, DynamoDB &amp; Zero-Downtime Rollout (<code>2:00 – 3:15</code>, ~75s)</h3>
+<ul>
+<li><strong>Show:</strong> <code>kubectl get pods -n retail -o wide</code> (10 pods Running), Classic ELB URL in browser with an item added to cart, <code>aws dynamodb scan --table-name shopops-carts</code>, and <code>helm history ui -n retail</code> + rolling update/rollback clip.</li>
+<li><strong>Say:</strong> "All 5 services run in namespace <code>retail</code> with startup, readiness, and liveness probes (<code>tcpSocket</code> on <code>catalog</code> so MySQL restarts don't loop it). Adding a product to the cart writes directly to AWS DynamoDB <code>shopops-carts</code> without static keys. With 2 <code>ui</code> replicas and readiness probes, <code>helm upgrade</code> and <code>helm rollback</code> keep HTTP 200 availability."</li>
+</ul>
+<h3>Scene 4 — Jenkins CI/CD, Trivy DevSecOps &amp; Private EKS RBAC (<code>3:15 – 4:30</code>, ~75s)</h3>
+<ul>
+<li><strong>Show:</strong> <code>Jenkinsfile</code>, <code>.trivyignore</code>, <code>deploy/jenkins/jenkins-rbac.yaml</code>, Jenkins Build #5 pipeline stages, and GitHub webhook delivery.</li>
+<li><strong>Say:</strong> "Our ephemeral <code>t3.small</code> Jenkins controller connects via SSM Session Manager—no SSH keys—and pushes <code>retail-ui</code> to ECR. Along the way we solved <code>/tmp</code> <code>tmpfs</code> exhaustion during Trivy Java DB extraction, documented two <code>spring-webflux</code> CVEs in <code>.trivyignore</code> after confirming <code>/chat</code> SSE is disabled, opened TCP 443 to EKS's private endpoint, and deployed via a namespace-scoped <code>jenkins-deployer</code> kubeconfig."</li>
+</ul>
+<h3>Scene 5 — Observability &amp; <code>CrashLoopBackOff</code> Alert (<code>4:30 – 5:35</code>, ~65s)</h3>
+<ul>
+<li><strong>Show:</strong> <code>deploy/monitoring/values.yaml</code>, <code>kubectl get pods,pvc -n monitoring</code>, Grafana <strong>Namespace (Pods)</strong> dashboard via <code>kubectl port-forward</code>, and Prometheus <code>/alerts</code> showing <code>ChaosTestPodCrashLoopBackOff</code>.</li>
+<li><strong>Say:</strong> "Prometheus and Grafana run on <code>gp3</code> EBS PVCs (<code>5Gi</code> + <code>2Gi</code>) sized for <code>2× t3.medium</code>, accessed securely via <code>port-forward</code> with an auto-generated Secret password. After resolving a <code>256Mi</code> Grafana <code>OOMKilled</code> issue by bumping to <code>512Mi</code>, our <code>PrometheusRule</code> reliably catches <code>CrashLoopBackOff</code> in <code>chaos-test</code>."</li>
+</ul>
+<h3>Scene 6 — HPA Scaling, CPU Alarm &amp; Serverless Incident Chain (<code>5:35 – 6:45</code>, ~70s)</h3>
+<ul>
+<li><strong>Show:</strong> <code>scripts/hpa-test.sh</code> (<code>ui</code> scaling <code>2 → 5</code>), <code>scripts/node-cpu-alarm-test.sh</code> / <code>test-incident-chain.sh</code>, DynamoDB <code>shopops-incidents</code> (<code>ALARM</code> &amp; <code>resolved</code> entries), S3 <code>incidents/YYYY/MM/DD/&lt;id&gt;.json</code>, and CloudWatch Lambda logs.</li>
+<li><strong>Say:</strong> "With <code>metrics-server</code> and ApacheBench in <code>load-test</code>, <code>ui</code> scales from 2 to 5 pods at 50% CPU. Separately, stressing all 4 vCPUs crosses 75% for 5 minutes on CloudWatch, firing SNS <code>shopops-alerts</code> into our Python 3.13 Lambda, which archives both <code>ALARM</code> and <code>resolved</code> events to DynamoDB and S3."</li>
+</ul>
+<h3>Scene 7 — Clean Teardown &amp; Wrap-up (<code>6:45 – 7:15</code>, ~30s)</h3>
+<ul>
+<li><strong>Show:</strong> <code>./scripts/teardown.sh</code> completing + <code>./scripts/session-end.sh</code> (<code>CLEAN: 0 billable non-persistent resources found</code>) + Learner Lab budget bar.</li>
+<li><strong>Say:</strong> "Finally, <code>teardown.sh</code> cleans up Load Balancers, PVCs, Jenkins, and the EKS cluster in order, leaving zero hourly charges and only our <code>$0/hr</code> persistent state, ECR, DynamoDB, and serverless pipeline. Total project spend stayed around <code>$1</code> of our <code>$50</code> limit."</li>
+</ul></div></section>
+<section id="p10"><h2><i>09</i>Glossary</h2><div class="dl"><ul>
+<li><strong>ALB / CLB (ELB):</strong> Application Load Balancer (Layer 7) / Classic Load Balancer (Layer 4/7, provisioned here by <code>Service/ui</code>).</li>
+<li><strong>ASG (Auto Scaling Group):</strong> EC2 scaling group backing the EKS Managed Node Group (<code>shopops-eks-ng</code>).</li>
+<li><strong>CRD (Custom Resource Definition):</strong> Kubernetes API extensions such as <code>PrometheusRule</code> (<code>monitoring.coreos.com/v1</code>).</li>
+<li><strong>CVE:</strong> Common Vulnerabilities and Exposures identifier (e.g., <code>CVE-2026-47890</code>).</li>
+<li><strong>EBS CSI Driver:</strong> <code>aws-ebs-csi-driver</code> add-on enabling Kubernetes PVCs to dynamically provision AWS EBS volumes (<code>gp3</code>).</li>
+<li><strong>ECR:</strong> Amazon Elastic Container Registry hosting <code>retail-{ui,catalog,cart,orders,checkout}</code>.</li>
+<li><strong>EKS Access Entry:</strong> AWS API mapping IAM principals (<code>voclabs</code>) to Kubernetes RBAC policies (<code>AmazonEKSClusterAdminPolicy</code>).</li>
+<li><strong>EKS Extended Support:</strong> Surcharge tier (<code>$0.60/hr</code> vs <code>$0.10/hr</code>) for older Kubernetes versions (avoided by choosing <code>v1.35</code>).</li>
+<li><strong><code>emptyDir</code>:</strong> Ephemeral Kubernetes pod storage wiped when a pod is deleted or rescheduled.</li>
+<li><strong>FinOps:</strong> Cloud financial management practices (<code>session-start.sh</code>, <code>session-end.sh</code>, <code>teardown.sh</code>, cost estimates).</li>
+<li><strong>HPA (<code>HorizontalPodAutoscaler</code>):</strong> Automatically scales pod replicas (<code>ui</code> <code>2–5</code>) based on observed CPU utilization (<code>metrics-server</code>).</li>
+<li><strong>IAM <code>PassRole</code>:</strong> Permission allowing a caller (<code>voclabs</code>) to attach an IAM role (<code>LabRole</code>) to AWS compute (EC2/EKS/Lambda).</li>
+<li><strong>IMDSv2 (Hop Limit = 2):</strong> Instance Metadata Service v2; hop limit <code>2</code> allows containers inside pods to query node <code>LabRole</code> credentials.</li>
+<li><strong>IRSA:</strong> IAM Roles for Service Accounts (blocked in Learner Lab because OIDC/IAM role creation is denied).</li>
+<li><strong><code>LabRole</code> / <code>LabInstanceProfile</code>:</strong> Pre-provisioned AWS Academy Learner Lab IAM role and EC2 instance profile.</li>
+<li><strong><code>metrics-server</code>:</strong> Kubernetes add-on collecting CPU/memory metrics from kubelets for <code>kubectl top</code> and HPA.</li>
+<li><strong><code>OOMKilled</code> (Exit Code 137):</strong> Linux kernel termination when a container exceeds its memory limit (<code>256Mi</code> on initial Grafana pod).</li>
+<li><strong>PVC (<code>PersistentVolumeClaim</code>):</strong> Kubernetes storage request backed here by <code>gp3</code> EBS volumes for Prometheus (<code>5Gi</code>) and Grafana (<code>2Gi</code>).</li>
+<li><strong>RBAC:</strong> Role-Based Access Control (<code>ServiceAccount</code>, <code>Role</code>, <code>RoleBinding</code> scoping Jenkins to namespace <code>retail</code>).</li>
+<li><strong>SCP (Service Control Policy):</strong> AWS Organizations guardrail policy (<code>p-nxilesyt</code>) blocking actions like <code>s3:GetBucketObjectLockConfiguration</code>.</li>
+<li><strong>SNS:</strong> Amazon Simple Notification Service (<code>shopops-alerts</code> topic fanning out CloudWatch Alarms to Lambda).</li>
+<li><strong>SSM Session Manager:</strong> AWS Systems Manager browser/CLI shell avoiding SSH port 22 and static SSH keys.</li>
+<li><strong><code>tmpfs</code>:</strong> RAM-backed filesystem mounted on <code>/tmp</code> (~950 MiB on AL2023 <code>t3.small</code>).</li>
+<li><strong>Trivy:</strong> Open-source container vulnerability scanner gating <code>CRITICAL</code> CVEs in <code>Jenkinsfile</code>.</li>
+<li><strong>VPC CNI:</strong> AWS EKS networking plugin assigning VPC IPs directly to pods (capping <code>t3.medium</code> at <code>17</code> pods/node).</li>
+</ul></div></section>
+<footer>ShopOps · Final report · compiled from the project documentation (docs/report 08 to 14, post-mortem, Learner Lab notes)</footer></div></body></html>
