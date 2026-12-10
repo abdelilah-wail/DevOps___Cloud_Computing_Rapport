@@ -187,8 +187,8 @@ git clone https://github.com/abdelilah-wail/shopops.git .
 <div class="tw"><table><tr><th>Item</th><th>What happened</th><th>Outcome</th></tr>
 <tr><td>First <code>sts</code> call hung</td><td>Slow connection, no timeout</td><td>Timeout flags on every aws command</td></tr>
 <tr><td>Helm 4 installed</td><td>Most examples target Helm 3</td><td>Tested later: the app charts and monitoring chart linted without Helm 4 warnings</td></tr>
-<tr><td>Tracked <code>src/checkout/.env</code></td><td>Upstream file already in Git</td><td>Content is <code>TEST=testing123</code>: harmless</td></tr><tr><td>Brief says Kubernetes 1.30</td><td>Retired, and the upstream Terraform used 1.33 (extended support)</td><td>Caught before any apply; 1.35 chosen</td></tr><tr><td>Git failed in the agent sandbox</td><td>An <code>xcode_select</code> error in the Antigravity sandbox (from its report)</td><td>Git commands run outside the sandbox</td></tr></table></div>
-<div class="note"><b>Honest deviation:</b> the brief asks for a $10 AWS billing-alert budget. The Budgets API answered and the role was allowed to create one, but <b>no budget was created</b>. Spend was tracked with the Learner Lab budget bar and the session scripts instead. State this openly if asked.</div></section>
+<tr><td>Tracked <code>src/checkout/.env</code></td><td>Upstream file already in Git</td><td>Content is <code>TEST=testing123</code>: harmless</td></tr><tr><td>Brief says Kubernetes 1.30</td><td>Retired, and the upstream Terraform used 1.33 (extended support)</td><td>Caught before any apply; 1.35 chosen</td></tr></table></div>
+<div class="note"><b>Scope deviation:</b> the brief asks for a $10 AWS billing-alert budget. The Budgets API answered and the role was allowed to create one, but <b>no budget was created</b>. Spend was tracked with the Learner Lab budget bar and the session scripts instead.</div></section>
 
 <section id="step1-s9"><h2><i>09</i>Cost and FinOps</h2>
 <div class="tw"><table><tr><th>Item</th><th>Cost</th></tr>
@@ -291,7 +291,7 @@ aws eks describe-cluster | describe-nodegroup | describe-addon | list-access-ent
 <tr><td><code>AccessDenied</code> on <code>aws_iam_session_context</code></td><td>The lab policy denies <code>iam:GetRole</code></td><td>Replaced the data source with ARN parsing in HCL</td></tr>
 <tr><td>Node registration conflict with <code>LabRole</code></td><td>EKS already creates an <code>EC2_LINUX</code> entry for the node role</td><td>Removed the <code>STANDARD</code> entry; Jenkins will use a Kubernetes ServiceAccount later</td></tr>
 <tr><td><code>kubectl</code> proxy TLS error in the agent</td><td>Agent sandbox cannot reach the cluster API</td><td>Agent uses AWS CLI and offline <code>helm</code>; live <code>kubectl</code> runs in the Mac terminal</td></tr></table></div>
-<div class="note"><b>Honest weak points:</b> (1) the EKS public API is open to <code>0.0.0.0/0</code>, protected by IAM/RBAC only. (2) <code>.terraform.lock.hcl</code> covers <code>darwin_amd64</code> only, because of the offline plugin mirror. (3) Raw screenshots of the <code>terraform apply</code> and <code>aws eks describe-*</code> outputs were not captured; the evidence for those runs is the written Step 2 record (Figure 2) plus the live <code>kubectl</code> capture (Figure 1). (4) Add the teardown output (<code>session-end.sh</code> ending in CLEAN after Day 1) as evidence if you have it.</div></section>
+<div class="note"><b>Known limitations:</b> (1) the EKS public API is open to <code>0.0.0.0/0</code>, protected by IAM/RBAC only. (2) <code>.terraform.lock.hcl</code> covers <code>darwin_amd64</code> only, because of the offline plugin mirror. (3) Raw screenshots of the <code>terraform apply</code> and <code>aws eks describe-*</code> outputs were not captured; the evidence for those runs is the written Step 2 record (Figure 2) plus the live <code>kubectl</code> capture (Figure 1). (4) Add the teardown output (<code>session-end.sh</code> ending in CLEAN after Day 1) as evidence if you have it.</div></section>
 
 <section id="step2-s9"><h2><i>09</i>Cost and FinOps</h2>
 <div class="tw"><table><tr><th>Layer</th><th>Item</th><th>Cost</th></tr>
@@ -400,7 +400,7 @@ helm rollback ui 1 -n retail</code></pre>
 <tr><td>Upstream charts without liveness/startup probes or DB resource limits</td><td>The sample chart only defines readiness</td><td>Opt-in template blocks with <code>{}</code> defaults (commit <code>3f74f0b</code>)</td></tr>
 <tr><td><code>catalog</code> restarted once on first start</td><td>MySQL was not ready yet when catalog started</td><td>No action; it recovered and has been stable since</td></tr>
 <tr><td>Service names differ from chart names</td><td>The cart service is named <code>carts</code></td><td>Checked the rendered names before wiring the DNS addresses</td></tr></table></div>
-<div class="note"><b>Honest weak points:</b> (1) the load balancer serves plain HTTP on port 80, with no TLS and no Ingress controller. (2) The four in-cluster databases use <code>emptyDir</code>, so their data is lost when a pod restarts or the cluster is destroyed. (3) The <code>curl</code> window in Figure 5 only shows the last 80 seconds (09:48:36 to 09:49:57), which is after the upgrade (09:45:29) and the rollback (09:47:41). All visible requests are HTTP 200, but the lines from the update and rollback moments scrolled out of view. (4) The scan in Figure 3 shows 1 item, while the notes mention 2 items at a later check; quote the number you can show.</div></section>
+<div class="note"><b>Known limitations:</b> (1) the load balancer serves plain HTTP on port 80, with no TLS and no Ingress controller. (2) The four in-cluster databases use <code>emptyDir</code>, so their data is lost when a pod restarts or the cluster is destroyed. (3) The <code>curl</code> window in Figure 5 only shows the last 80 seconds (09:48:36 to 09:49:57), which is after the upgrade (09:45:29) and the rollback (09:47:41). All visible requests are HTTP 200, but the lines from the update and rollback moments scrolled out of view. (4) The scan in Figure 3 shows 1 item, while the notes mention 2 items at a later check.</div></section>
 
 <section id="step3-s9"><h2><i>09</i>Cost and FinOps</h2>
 <div class="tw"><table><tr><th>Item</th><th>Cost</th></tr>
@@ -512,7 +512,7 @@ aws iam simulate-principal-policy ...    # ecr:BatchGetImage, GetDownloadUrlForL
 <tr><td>Trivy: no space left on device</td><td>On Amazon Linux 2023, <code>/tmp</code> is memory-backed at half of 2 GiB; the Java database does not fit</td><td>Moved <code>TMPDIR</code> and the cache to <code>/var/lib/jenkins/</code></td></tr>
 <tr><td><code>spring-webflux</code> critical CVEs</td><td>Fix only available in Spring 7.0.9, a major upgrade</td><td>Risk accepted in <code>.trivyignore</code> with a written justification</td></tr>
 <tr><td>Deploy to EKS timed out on 10.0.1.10:443</td><td>Inside the VPC, the cluster address resolves to private network interfaces, even though the public endpoint is enabled; the Jenkins security group was not allowed</td><td>Added the 443 ingress rule from the Jenkins group</td></tr></table></div>
-<div class="note"><b>Honest weak points:</b> (1) Jenkins serves plain HTTP on port 8080; access is limited by security group rules, not by TLS. (2) The GitHub webhook has no secret (Figure 4), so protection relies on the address allow-list. (3) The public IP and the Jenkins settings must be redone after every rebuild (8-step checklist in <code>docs/jenkins-setup.md</code>). (4) Build #2 is unexplained. (5) The internals of <code>spring-cloud-gateway-webflux</code> were not audited for the two accepted CVEs.</div></section>
+<div class="note"><b>Known limitations:</b> (1) Jenkins serves plain HTTP on port 8080; access is limited by security group rules, not by TLS. (2) The GitHub webhook has no secret (Figure 4), so protection relies on the address allow-list. (3) The public IP and the Jenkins settings must be redone after every rebuild (8-step checklist in <code>docs/jenkins-setup.md</code>). (4) Build #2 is unexplained. (5) The internals of <code>spring-cloud-gateway-webflux</code> were not audited for the two accepted CVEs.</div></section>
 
 <section id="step4-s9"><h2><i>09</i>Cost and FinOps</h2>
 <div class="tw"><table><tr><th>Item</th><th>Cost per hour</th></tr>
@@ -605,7 +605,7 @@ kubectl get pods -n chaos-test -w</code></pre>
 <tr><td>Helm repo error</td><td>Stale <code>--ca-file</code> in the repo entry</td><td>Repo re-added with the active <code>$SSL_CERT_FILE</code></td></tr>
 <tr><td>Grafana <code>OOMKilled</code>, exit 137</td><td>Grafana 13.3.2 indexing 35 dashboards from the sidecar exceeded 256Mi; CPU 200m caused liveness timeouts</td><td>Raised to 512Mi / 500m (<code>bcf1436</code>); Figure 2 shows 3/3</td></tr>
 <tr><td><code>port-forward</code> "broken pipe"</td><td>Logged when the browser closed a connection</td><td>Harmless, forwarding continued</td></tr></table></div>
-<div class="note"><b>Open points to state honestly:</b><br>1. <b>Grafana 2/3 in Figure 3.</b> Right after the 3/3 reading, one container was not ready with 0 restarts. Grafana then answered on <code>localhost:3000</code> and the dashboard shows live data, but no later <code>kubectl get pods</code> was captured.<br>2. <b>Teardown output not captured</b> for this session: show the end-of-session check proving the two EBS volumes are gone.<br>3. <b>Fix time in the notes looks one hour late.</b> The notes put commit <code>bcf1436</code> at 23:47 CET, but Helm deployed revision 2 at 22:47:45 on the Mac clock and the dashboard was created at 21:49 UTC (22:49 CET).</div></section>
+<div class="note"><b>Technical notes:</b><br>1. <b>Grafana 2/3 in Figure 3.</b> Right after the 3/3 reading, one container was not ready with 0 restarts. Grafana then answered on <code>localhost:3000</code> and the dashboard shows live data, but no later <code>kubectl get pods</code> was captured.<br>2. <b>Teardown output not captured</b> for this session: show the end-of-session check proving the two EBS volumes are gone.<br>3. <b>Fix time in the notes looks one hour late.</b> The notes put commit <code>bcf1436</code> at 23:47 CET, but Helm deployed revision 2 at 22:47:45 on the Mac clock and the dashboard was created at 21:49 UTC (22:49 CET).</div></section>
 
 <section id="step5-s9"><h2><i>09</i>Cost and FinOps</h2>
 <div class="tw"><table><tr><th>Item</th><th>Value</th></tr>
@@ -702,7 +702,7 @@ python3 lambda/incident_handler/tests/test_handler.py
 <tr><td>S3 policy denial</td><td>Learner Lab SCP <code>p-nxilesyt</code> denies <code>s3:GetBucketObjectLockConfiguration</code>, breaking <code>aws_s3_bucket</code></td><td>Bucket managed by <code>bootstrap-state.sh</code>; <code>terraform state rm aws_s3_bucket.incidents</code> (<code>15897cc</code>)</td></tr>
 <tr><td>Alarm period</td><td>60 s does not match 5-minute basic monitoring</td><td><code>period = 300</code> in <code>cluster/main.tf</code></td></tr>
 <tr><td>IAM message in the Lambda console</td><td>The console tried <code>iam:GetPolicy</code>, which the student role may not call</td><td>Cosmetic; the function runs and the role is shown</td></tr></table></div>
-<div class="note"><b>Open points to state honestly:</b><br>1. <b>Node CPU alarm not captured live.</b> It exists only while the cluster does; Figure 12 shows only the test alarm, and no screenshot of <code>shopops-eks-nodes-high-cpu</code> was provided.<br>2. <b>Slow first run.</b> The cold start took 7.9 s of the 15 s timeout and used 95 of 128 MB. Importing <code>boto3</code> inside the handler moves that cost into the invocation. A warm run took 0.64 s. Raising memory to 256 MB would give more room.<br>3. <b>No dead-letter queue.</b> If a write fails, only Lambda retries and the logs remain.<br>4. <b>No TTL on the DynamoDB table</b>, unlike the 30-day S3 expiry.<br>5. <b>Unit test and session-end output</b> come from the step notes; no screenshot was provided.<br>6. <b>Inference:</b> the bucket (08:48:27) and the test alarm (08:48:28) were created one second apart, which fits a first Terraform apply that created both before failing on the S3 policy. The notes do not say this; do not state it as fact.</div></section>
+<div class="note"><b>Technical notes:</b><br>1. <b>Node CPU alarm not captured live.</b> It exists only while the cluster does; Figure 12 shows only the test alarm, and no screenshot of <code>shopops-eks-nodes-high-cpu</code> was provided.<br>2. <b>Slow first run.</b> The cold start took 7.9 s of the 15 s timeout and used 95 of 128 MB. Importing <code>boto3</code> inside the handler moves that cost into the invocation. A warm run took 0.64 s. Raising memory to 256 MB would give more room.<br>3. <b>No dead-letter queue.</b> If a write fails, only Lambda retries and the logs remain.<br>4. <b>No TTL on the DynamoDB table</b>, unlike the 30-day S3 expiry.<br>5. <b>Unit test and session-end output</b> come from the step notes; no screenshot was provided.<br>6. <b>Inference:</b> the bucket (08:48:27) and the test alarm (08:48:28) were created one second apart, which fits a first Terraform apply that created both before failing on the S3 policy. The notes do not say this; do not state it as fact.</div></section>
 
 <section id="step6-s9"><h2><i>09</i>Cost and FinOps</h2>
 <div class="tw"><table><tr><th>Item</th><th>Cost</th></tr>
@@ -824,7 +824,6 @@ kubectl get ns load-test 2&gt;/dev/null || echo "load-test deleted"; kubectl get
 <p>The CPU credit balance of the node in Figure 12 ends close to zero. With T3 Unlimited, about 10 minutes at roughly 100% on 4 vCPU, even with no credits left, is about 0.37 surplus vCPU-hours at $0.05, an estimated cost below $0.02. Keeping the test to a few minutes kept it that small.</p><p><code>teardown.sh</code> removes <code>load-test</code>, the <code>ui</code> LoadBalancer, <code>jenkins</code> and the cluster, leaving only persistent items that cost $0 per hour.</p>
 <div class="note"><b>Final budget bar reading: $1.70</b> (within the $1.7 to $2.1 estimate across the four sessions, well under the $50 Learner Lab cap).</div></section>
 <section id="step7-s11"><h2><i>10</i>Final cleanup and teardown</h2>
-<p>Results below come from the terminal output pasted by the student; it is not yet saved in <code>docs/evidence/</code>.</p>
 <div class="tw"><table><tr><th>Step</th><th>Result</th></tr>
 <tr><td><code>./scripts/teardown.sh</code></td><td>Deleted the <code>ui</code> LoadBalancer service, confirmed no load balancers or EBS volumes remained, found no Jenkins state, destroyed 15 cluster resources</td></tr>
 <tr><td><code>./scripts/session-end.sh</code></td><td><span class="t ok">CLEAN</span>: 0 billable non-persistent resources; lists the persistent S3, DynamoDB, ECR, SNS, Lambda and log group items</td></tr>
@@ -858,9 +857,9 @@ kubectl get ns load-test 2&gt;/dev/null || echo "load-test deleted"; kubectl get
 <h1>FINAL<br><span>Challenges &amp; FinOps</span></h1><hr>
 <p>ShopOps on Amazon EKS in AWS Academy Learner Lab: every problem met and how it was solved, the cost and security model, the evidence status.</p>
 <div class="meta"><div><b>DATE</b>5 December 2026</div><div><b>GROUP MEMBERS</b>Nedjar Abdelilah Wail<br>Bouchetout Seyf Eddine Ramadhane</div><div><b>SUPERVISOR</b>Prof. Meriem Belguidoum</div></div></div>
-<section><h2><i>00</i>Contents</h2><ol class="toc"><li><a href="#step8-p1">1 Executive summary</a></li><li><a href="#step8-p2">2 Problems and solutions catalogue</a></li><li><a href="#step8-p3">3 Blameless post-mortem (Steps 1 to 7)</a></li><li><a href="#step8-p4">4 Learner Lab workarounds</a></li><li><a href="#step8-p5">5 FinOps and security model</a></li><li><a href="#step8-p6">6 Commands reference</a></li><li><a href="#step8-p7">7 Evidence index</a></li><li><a href="#step8-p8">8 Demo video script</a></li><li><a href="#step8-p10">9 Glossary</a></li></ol></section>
+<section><h2><i>00</i>Contents</h2><ol class="toc"><li><a href="#step8-p1">1 Executive summary</a></li><li><a href="#step8-p2">2 Problems and solutions catalogue</a></li><li><a href="#step8-p3">3 Blameless post-mortem (Steps 1 to 7)</a></li><li><a href="#step8-p4">4 Learner Lab workarounds</a></li><li><a href="#step8-p5">5 FinOps and security model</a></li><li><a href="#step8-p6">6 Commands reference</a></li></ol></section>
 <section id="step8-p1"><h2><i>01</i>Executive summary</h2>
-<p>This final report completes the ShopOps series (Steps 1 to 7). It collects the challenges met (13 catalogued problems, 8 post-mortem incidents), the Learner Lab workarounds, the FinOps and security model, the command reference, the evidence index, the demo video script and the glossary. Final Learner Lab budget bar reading: <span class="t ok">$1.70</span> (of the $50 cap).</p>
+<p>This final report completes the ShopOps series (Steps 1 to 7). It collects the challenges met (13 catalogued problems, 8 post-mortem incidents), the Learner Lab workarounds, the FinOps and security model, and the command reference. Final Learner Lab budget bar reading: <span class="t ok">$1.70</span> (of the $50 cap).</p>
 <div class="cards"><div class="k"><b>13</b><span>problems catalogued</span></div><div class="k"><b>8</b><span>post-mortem incidents</span></div><div class="k"><b>~$0.21/h</b><span>cluster + app while running</span></div><div class="k"><b>$0/h</b><span>idle between sessions</span></div></div>
 <div class="good"><b>Architectural &amp; security limitations:</b> broad shared <code>LabRole</code>, plain HTTP on the UI load balancer and Jenkins, a public EKS API endpoint, <code>spring-cloud-gateway-webflux</code> not audited for the accepted CVEs, no <code>ServiceMonitor</code> for the retail services, and no node autoscaler. Details in section 5.</div>
 <p style="font-size:.9rem;color:var(--mu)">Account and organization IDs in the source notes were replaced by <code>&lt;ACCOUNT_ID&gt;</code> and <code>&lt;ORG_ID&gt;</code> so this file is safe to share.</p></section>
@@ -880,10 +879,10 @@ kubectl get ns load-test 2&gt;/dev/null || echo "load-test deleted"; kubectl get
 <li><strong>Fix (commit <code>a9a6623</code>):</strong> Pinned <code>kubernetes_version = "1.35"</code> (<code>STANDARD_SUPPORT</code> until <code>2027-03-27</code>).</li>
 <li><strong>Lesson:</strong> Query <code>describe-cluster-versions</code> before deploying EKS to avoid a <code>6×</code> control-plane fee.</li>
 </ul>
-<h3>3. Proxy TLS Inspection Breaking Terraform &amp; <code>kubectl</code> (<code>antigravity CA</code>)</h3>
+<h3>3. Proxy TLS Inspection Breaking Terraform &amp; <code>kubectl</code> (<code>local TLS inspection proxy</code>)</h3>
 <ul>
 <li><strong>Symptom:</strong> <code>terraform init</code> failed against <code>registry.terraform.io</code>; <code>kubectl</code> failed against EKS API from the agent shell.</li>
-<li><strong>Exact Error:</strong> <code>Get "https://registry.terraform.io/.well-known/terraform.json": tls: failed to verify certificate: x509: “registry.terraform.io” certificate is not trusted</code> (<code>openssl</code> showed <code>issuer=CN=antigravity CA</code>).</li>
+<li><strong>Exact Error:</strong> <code>Get "https://registry.terraform.io/.well-known/terraform.json": tls: failed to verify certificate: x509: “registry.terraform.io” certificate is not trusted</code> (<code>openssl</code> showed <code>issuer=CN=local TLS inspection proxy</code>).</li>
 <li><strong>Cause:</strong> macOS Go binaries (<code>terraform</code>, <code>kubectl</code>, <code>helm</code>) check Apple System Keychain rather than <code>SSL_CERT_FILE</code>.</li>
 <li><strong>Fix:</strong> Cached &amp; SHA256-verified <code>hashicorp/aws v5.100.0</code> (<code>darwin_amd64</code>) into <code>~/.terraform.d/plugins/</code> and used <code>-plugin-dir="$HOME/.terraform.d/plugins"</code>. Live <code>kubectl</code>/<code>helm</code> ran directly from the user's macOS terminal.</li>
 <li><strong>Lesson:</strong> Maintain a local Terraform plugin mirror when working behind TLS-inspecting proxies.</li>
@@ -1051,7 +1050,7 @@ kubectl get ns load-test 2&gt;/dev/null || echo "load-test deleted"; kubectl get
 </ul>
 <h2>6. Terraform Provider Plugin Mirror (Proxy TLS Certificate)</h2>
 <ul>
-<li><strong>Constraint:</strong> Inside the local <code>antigravity CA</code> proxy environment on macOS, the Terraform CLI Go binary (<code>darwin_amd64</code>) uses Apple Keychain rather than <code>SSL_CERT_FILE</code>, causing <code>x509</code> trust errors against <code>registry.terraform.io</code>.</li>
+<li><strong>Constraint:</strong> Inside the local <code>local TLS inspection proxy</code> proxy environment on macOS, the Terraform CLI Go binary (<code>darwin_amd64</code>) uses Apple Keychain rather than <code>SSL_CERT_FILE</code>, causing <code>x509</code> trust errors against <code>registry.terraform.io</code>.</li>
 <li><strong>Workaround:</strong> Download and SHA256-verify <code>hashicorp/aws v5.100.0</code> (<code>darwin_amd64</code>) via <code>curl</code> (which honors <code>CURL_CA_BUNDLE</code>) into <code>~/.terraform.d/plugins/</code> and run <code>terraform init -plugin-dir="$HOME/.terraform.d/plugins"</code>.</li>
 </ul>
 <h2>7. Session Lifecycle &amp; State Persistence</h2>
@@ -1199,14 +1198,14 @@ kubectl get ns load-test 2&gt;/dev/null || echo "load-test deleted"; kubectl get
 <li><strong>EKS <code>upgrade_policy</code>:</strong> New EKS clusters default to <code>upgrade_policy.support_type = EXTENDED</code> in AWS; this only bills the Extended Support rate after <code>1.35</code> leaves Standard Support (around March 2027). A possible future improvement is setting <code>upgrade_policy { support_type = "STANDARD" }</code> explicitly in Terraform.</li>
 </ol>
 <hr />
-<h2>2. Security Choices &amp; Honest Limits</h2>
+<h2>2. Security Choices &amp; Known Limits</h2>
 <div class="tw"><table>
 <thead>
 <tr>
 <th>Control</th>
 <th>Implementation</th>
 <th>Purpose</th>
-<th>Honest Limit / Trade-off</th>
+<th>Limit / Trade-off</th>
 </tr>
 </thead>
 <tbody>
@@ -1332,249 +1331,10 @@ kubectl get ns load-test 2&gt;/dev/null || echo "load-test deleted"; kubectl get
 </ul>
 <h2>Git</h2>
 <ul>
-<li><code>git clone https://github.com/abdelilah-wail/shopops.git .</code> — Clone student's fork.</li>
+<li><code>git clone https://github.com/abdelilah-wail/shopops.git .</code> — Clone ShopOps repository.</li>
 <li><code>git status -uall --short</code> / <code>git diff</code> / <code>git ls-files</code> — Audit modified/tracked files before committing.</li>
 <li><code>git add -- ... &amp;&amp; git commit -m "..." &amp;&amp; git push origin main</code> — Atomic commits for each verified step (<code>c9ff369</code> through <code>2479257</code>).</li>
 <li><code>git log --format="%h | %ad | %s" --date=iso-strict</code> — Trace commit timeline and hashes.</li>
-</ul></div></section>
-<section id="step8-p7"><h2><i>07</i>Evidence index</h2><div><p>Status of evidence artifacts across Steps 1–7. Per <code>docs/evidence/README.md</code>, screenshots containing <code>&lt;ACCOUNT_ID&gt;</code> or email are kept outside the public Git repo; only redacted text outputs and Grafana dashboard JSON belong in <code>docs/evidence/</code>.</p>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>#</th>
-<th>Step</th>
-<th>Artifact / Screenshot</th>
-<th>Source / Command</th>
-<th>Verification Status</th>
-<th>Saved in <code>docs/evidence/</code>?</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>Step 1</td>
-<td>Session-start &amp; CLEAN check</td>
-<td><code>./scripts/session-start.sh</code></td>
-<td>VERIFIED in agent logs</td>
-<td>Terminal output</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Step 1</td>
-<td>Remote state S3 + DynamoDB lock</td>
-<td><code>./scripts/bootstrap-state.sh</code> + AWS Console</td>
-<td>VERIFIED in agent logs</td>
-<td>Terminal output</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Step 2</td>
-<td>Persistent ECR (5) + DynamoDB (2)</td>
-<td><code>terraform output</code> + <code>aws ecr describe-repositories</code></td>
-<td>VERIFIED in agent logs</td>
-<td>Terminal output</td>
-</tr>
-<tr>
-<td>4</td>
-<td>Step 2</td>
-<td>EKS <code>1.35</code> Cluster &amp; <code>voclabs</code> Access</td>
-<td><code>aws eks describe-cluster</code> + <code>list-access-entries</code></td>
-<td>VERIFIED in agent logs</td>
-<td>Terminal output</td>
-</tr>
-<tr>
-<td>5</td>
-<td>Step 2</td>
-<td>Nodes Ready &amp; <code>auth can-i</code></td>
-<td><code>kubectl get nodes -o wide</code> + <code>kubectl auth can-i '*' '*'</code></td>
-<td>VERIFIED (3 Dec pasted: 2 nodes Ready, <code>yes</code>)</td>
-<td>Screenshots outside repo</td>
-</tr>
-<tr>
-<td>6</td>
-<td>Step 3</td>
-<td>All 10 <code>retail</code> pods &amp; <code>ui</code> LB URL</td>
-<td><code>./scripts/deploy-retail.sh</code> + <code>./scripts/retail-status.sh</code></td>
-<td>VERIFIED (3 Dec pasted: 10 Running; <code>catalog</code> 1 restart)</td>
-<td>Screenshots outside repo</td>
-</tr>
-<tr>
-<td>7</td>
-<td>Step 3</td>
-<td>Live storefront browser + cart item</td>
-<td><code>http://&lt;ui-lb-hostname&gt;</code> screenshot</td>
-<td>VERIFIED (item added &amp; found in DynamoDB)</td>
-<td>Screenshot outside repo</td>
-</tr>
-<tr>
-<td>8</td>
-<td>Step 3</td>
-<td><code>shopops-carts</code> DynamoDB items</td>
-<td><code>aws dynamodb scan --table-name shopops-carts</code></td>
-<td>VERIFIED in agent logs (2 items)</td>
-<td>Terminal output</td>
-</tr>
-<tr>
-<td>9</td>
-<td>Step 3</td>
-<td>Rolling update + rollback</td>
-<td><code>helm upgrade</code> (<code>1.6.2</code> rev 2) + <code>helm rollback</code> (<code>1.6.3</code> rev 3)</td>
-<td>VERIFIED (3 Dec pasted <code>helm get manifest</code> &amp; rollback)</td>
-<td>Terminal output</td>
-</tr>
-<tr>
-<td>10</td>
-<td>Step 4</td>
-<td>Jenkins Builds #3, #4, #5</td>
-<td>Jenkins Console Outputs (<code>#5</code>: <code>SUCCESS</code>, tag <code>5</code>, rev <code>4</code>, ~7s)</td>
-<td>VERIFIED (pasted consoles #3–#5); Build #2 not completed (grey icon)</td>
-<td>Screenshots outside repo</td>
-</tr>
-<tr>
-<td>11</td>
-<td>Step 4</td>
-<td>Trivy scan &amp; <code>.trivyignore</code></td>
-<td><code>.trivyignore</code> + <code>Jenkinsfile</code> + Build #3/#5</td>
-<td>VERIFIED</td>
-<td>In repo</td>
-</tr>
-<tr>
-<td>12</td>
-<td>Step 4</td>
-<td>GitHub Webhook &amp; Build #6</td>
-<td>GitHub Webhooks green tick; Build #6 auto-started</td>
-<td>Green tick VERIFIED; Build #6 VERIFIED (<code>Started by GitHub push</code>, 1 min 3 s, tag <code>6</code>)</td>
-<td>Screenshot outside repo</td>
-</tr>
-<tr>
-<td>13</td>
-<td>Step 5</td>
-<td>Monitoring pods, 2× <code>gp3</code> volumes, Grafana fix</td>
-<td><code>kubectl get pods</code> + <code>2× gp3</code> (<code>5Gi</code>, <code>2Gi</code> <code>in-use</code>)</td>
-<td>Volumes &amp; Grafana <code>3/3</code> VERIFIED (limits <code>500m</code> / <code>512Mi</code>, rev 2)</td>
-<td>Screenshot outside repo</td>
-</tr>
-<tr>
-<td>14</td>
-<td>Step 5</td>
-<td>Grafana dashboard + JSON export</td>
-<td>Grafana UI → Share → Export JSON (<code>Namespace (Pods)</code>)</td>
-<td><span class="t ok">VERIFIED</span> (84.6 KB, 18 panels)</td>
-<td>Exported JSON</td>
-</tr>
-<tr>
-<td>15</td>
-<td>Step 5</td>
-<td><code>chaos-test</code> <code>CrashLoopBackOff</code> &amp; Alert</td>
-<td><code>kubectl get pods -n chaos-test</code> + Prometheus <code>/alerts</code></td>
-<td><code>CrashLoopBackOff</code> &amp; <code>Firing</code> VERIFIED (after 1 min 23 s)</td>
-<td>Prometheus <code>/alerts</code></td>
-</tr>
-<tr>
-<td>16</td>
-<td>Step 6</td>
-<td>Serverless resources &amp; <code>test-incident-chain.sh</code></td>
-<td><code>./scripts/test-incident-chain.sh</code> (<code>ALARM</code> &amp; <code>resolved</code>)</td>
-<td>VERIFIED in agent logs</td>
-<td>Terminal output</td>
-</tr>
-<tr>
-<td>17</td>
-<td>Step 7</td>
-<td><code>metrics-server</code> &amp; <code>kubectl top nodes</code></td>
-<td><code>aws eks describe-addon</code> + <code>kubectl top nodes</code> (<code>4–5%</code>)</td>
-<td>VERIFIED (5 Dec pasted)</td>
-<td>Terminal output</td>
-</tr>
-<tr>
-<td>18</td>
-<td>Step 7</td>
-<td><code>ui</code> HPA scale (<code>2 → 5 → 2 → 4 → 2/2</code>)</td>
-<td><code>./scripts/hpa-test.sh</code> (<code>349%/499%</code> -&gt; <code>5</code> at 45s)</td>
-<td>VERIFIED (5 Dec pasted)</td>
-<td>Terminal output</td>
-</tr>
-<tr>
-<td>19</td>
-<td>Step 7</td>
-<td>Node CPU alarm <code>ALARM → OK</code> &amp; Lambda</td>
-<td><code>./scripts/node-cpu-alarm-test.sh</code> (<code>09:16:05Z</code> / <code>09:20:05Z</code>)</td>
-<td>VERIFIED (5 Dec pasted)</td>
-<td>Terminal output</td>
-</tr>
-<tr>
-<td>20</td>
-<td>All</td>
-<td>Final teardown CLEAN + Learner Lab budget bar</td>
-<td><code>./scripts/teardown.sh</code> (15 destroyed) + <code>./scripts/session-end.sh</code> (<code>CLEAN</code>)</td>
-<td>Teardown &amp; <code>session-end.sh</code> VERIFIED (pasted); final budget: <span class="t ok">$1.70</span></td>
-<td>Screenshot outside repo</td>
-</tr>
-</tbody>
-</table></div></div></section>
-<section id="step8-p8"><h2><i>08</i>Demo video script</h2><div><p><strong>Target duration:</strong> ~7 minutes. Show only components actually built and verified in ShopOps.</p>
-<hr />
-<h3>Scene 1 — Introduction &amp; FinOps Baseline (<code>0:00 – 0:50</code>, ~50s)</h3>
-<ul>
-<li><strong>Show:</strong> <code>docs/README-shopops.md</code> architecture overview + <code>./scripts/session-start.sh</code> output + Learner Lab budget bar (<code>$50</code> cap / <code>$35</code> personal ceiling).</li>
-<li><strong>Say:</strong> "Hi, this is ShopOps—our automated deployment of AWS's 5-microservice Retail Store app on Amazon EKS inside AWS Academy Learner Lab. Because Learner Lab has a $50 cap and 4-hour sessions, we start every session with <code>session-start.sh</code> to verify credentials and confirm zero leftover billable resources."</li>
-</ul>
-<h3>Scene 2 — Terraform Multi-Module Architecture &amp; EKS Cluster (<code>0:50 – 2:00</code>, ~70s)</h3>
-<ul>
-<li><strong>Show:</strong> <code>terraform/shopops/</code> directory (<code>persistent</code>, <code>serverless</code>, <code>cluster</code>, <code>jenkins</code>), <code>scripts/bootstrap-state.sh</code>, AWS Console/CLI showing ECR (5 repos), DynamoDB (<code>shopops-carts</code>, <code>shopops-incidents</code>, <code>shopops-tfstate-lock</code>), and EKS <code>shopops-eks</code> (<code>v1.35</code>, <code>2× t3.medium</code>, <code>aws-ebs-csi-driver</code>, <code>metrics-server</code>).</li>
-<li><strong>Say:</strong> "We split Terraform into persistent and ephemeral layers. <code>bootstrap-state.sh</code> manages our remote state and incidents S3 buckets via AWS CLI to bypass Learner Lab's SCP deny on <code>s3:GetBucketObjectLockConfiguration</code>. Notice we pinned Kubernetes 1.35 in Standard Support ($0.10/hr) rather than 1.30/1.33 to avoid the $0.60/hr Extended Support fee, and used IMDSv2 hop-limit 2 on nodes so pods inherit <code>LabRole</code> cleanly."</li>
-</ul>
-<h3>Scene 3 — Live Microservices, DynamoDB &amp; Zero-Downtime Rollout (<code>2:00 – 3:15</code>, ~75s)</h3>
-<ul>
-<li><strong>Show:</strong> <code>kubectl get pods -n retail -o wide</code> (10 pods Running), Classic ELB URL in browser with an item added to cart, <code>aws dynamodb scan --table-name shopops-carts</code>, and <code>helm history ui -n retail</code> + rolling update/rollback clip.</li>
-<li><strong>Say:</strong> "All 5 services run in namespace <code>retail</code> with startup, readiness, and liveness probes (<code>tcpSocket</code> on <code>catalog</code> so MySQL restarts don't loop it). Adding a product to the cart writes directly to AWS DynamoDB <code>shopops-carts</code> without static keys. With 2 <code>ui</code> replicas and readiness probes, <code>helm upgrade</code> and <code>helm rollback</code> keep HTTP 200 availability."</li>
-</ul>
-<h3>Scene 4 — Jenkins CI/CD, Trivy DevSecOps &amp; Private EKS RBAC (<code>3:15 – 4:30</code>, ~75s)</h3>
-<ul>
-<li><strong>Show:</strong> <code>Jenkinsfile</code>, <code>.trivyignore</code>, <code>deploy/jenkins/jenkins-rbac.yaml</code>, Jenkins Build #5 pipeline stages, and GitHub webhook delivery.</li>
-<li><strong>Say:</strong> "Our ephemeral <code>t3.small</code> Jenkins controller connects via SSM Session Manager—no SSH keys—and pushes <code>retail-ui</code> to ECR. Along the way we solved <code>/tmp</code> <code>tmpfs</code> exhaustion during Trivy Java DB extraction, documented two <code>spring-webflux</code> CVEs in <code>.trivyignore</code> after confirming <code>/chat</code> SSE is disabled, opened TCP 443 to EKS's private endpoint, and deployed via a namespace-scoped <code>jenkins-deployer</code> kubeconfig."</li>
-</ul>
-<h3>Scene 5 — Observability &amp; <code>CrashLoopBackOff</code> Alert (<code>4:30 – 5:35</code>, ~65s)</h3>
-<ul>
-<li><strong>Show:</strong> <code>deploy/monitoring/values.yaml</code>, <code>kubectl get pods,pvc -n monitoring</code>, Grafana <strong>Namespace (Pods)</strong> dashboard via <code>kubectl port-forward</code>, and Prometheus <code>/alerts</code> showing <code>ChaosTestPodCrashLoopBackOff</code>.</li>
-<li><strong>Say:</strong> "Prometheus and Grafana run on <code>gp3</code> EBS PVCs (<code>5Gi</code> + <code>2Gi</code>) sized for <code>2× t3.medium</code>, accessed securely via <code>port-forward</code> with an auto-generated Secret password. After resolving a <code>256Mi</code> Grafana <code>OOMKilled</code> issue by bumping to <code>512Mi</code>, our <code>PrometheusRule</code> reliably catches <code>CrashLoopBackOff</code> in <code>chaos-test</code>."</li>
-</ul>
-<h3>Scene 6 — HPA Scaling, CPU Alarm &amp; Serverless Incident Chain (<code>5:35 – 6:45</code>, ~70s)</h3>
-<ul>
-<li><strong>Show:</strong> <code>scripts/hpa-test.sh</code> (<code>ui</code> scaling <code>2 → 5</code>), <code>scripts/node-cpu-alarm-test.sh</code> / <code>test-incident-chain.sh</code>, DynamoDB <code>shopops-incidents</code> (<code>ALARM</code> &amp; <code>resolved</code> entries), S3 <code>incidents/YYYY/MM/DD/&lt;id&gt;.json</code>, and CloudWatch Lambda logs.</li>
-<li><strong>Say:</strong> "With <code>metrics-server</code> and ApacheBench in <code>load-test</code>, <code>ui</code> scales from 2 to 5 pods at 50% CPU. Separately, stressing all 4 vCPUs crosses 75% for 5 minutes on CloudWatch, firing SNS <code>shopops-alerts</code> into our Python 3.13 Lambda, which archives both <code>ALARM</code> and <code>resolved</code> events to DynamoDB and S3."</li>
-</ul>
-<h3>Scene 7 — Clean Teardown &amp; Wrap-up (<code>6:45 – 7:15</code>, ~30s)</h3>
-<ul>
-<li><strong>Show:</strong> <code>./scripts/teardown.sh</code> completing + <code>./scripts/session-end.sh</code> (<code>CLEAN: 0 billable non-persistent resources found</code>) + Learner Lab budget bar.</li>
-<li><strong>Say:</strong> "Finally, <code>teardown.sh</code> cleans up Load Balancers, PVCs, Jenkins, and the EKS cluster in order, leaving zero hourly charges and only our <code>$0/hr</code> persistent state, ECR, DynamoDB, and serverless pipeline. Total project spend stayed around <code>$1</code> of our <code>$50</code> limit."</li>
-</ul></div></section>
-<section id="step8-p10"><h2><i>09</i>Glossary</h2><div class="dl"><ul>
-<li><strong>ALB / CLB (ELB):</strong> Application Load Balancer (Layer 7) / Classic Load Balancer (Layer 4/7, provisioned here by <code>Service/ui</code>).</li>
-<li><strong>ASG (Auto Scaling Group):</strong> EC2 scaling group backing the EKS Managed Node Group (<code>shopops-eks-ng</code>).</li>
-<li><strong>CRD (Custom Resource Definition):</strong> Kubernetes API extensions such as <code>PrometheusRule</code> (<code>monitoring.coreos.com/v1</code>).</li>
-<li><strong>CVE:</strong> Common Vulnerabilities and Exposures identifier (e.g., <code>CVE-2026-47890</code>).</li>
-<li><strong>EBS CSI Driver:</strong> <code>aws-ebs-csi-driver</code> add-on enabling Kubernetes PVCs to dynamically provision AWS EBS volumes (<code>gp3</code>).</li>
-<li><strong>ECR:</strong> Amazon Elastic Container Registry hosting <code>retail-{ui,catalog,cart,orders,checkout}</code>.</li>
-<li><strong>EKS Access Entry:</strong> AWS API mapping IAM principals (<code>voclabs</code>) to Kubernetes RBAC policies (<code>AmazonEKSClusterAdminPolicy</code>).</li>
-<li><strong>EKS Extended Support:</strong> Surcharge tier (<code>$0.60/hr</code> vs <code>$0.10/hr</code>) for older Kubernetes versions (avoided by choosing <code>v1.35</code>).</li>
-<li><strong><code>emptyDir</code>:</strong> Ephemeral Kubernetes pod storage wiped when a pod is deleted or rescheduled.</li>
-<li><strong>FinOps:</strong> Cloud financial management practices (<code>session-start.sh</code>, <code>session-end.sh</code>, <code>teardown.sh</code>, cost estimates).</li>
-<li><strong>HPA (<code>HorizontalPodAutoscaler</code>):</strong> Automatically scales pod replicas (<code>ui</code> <code>2–5</code>) based on observed CPU utilization (<code>metrics-server</code>).</li>
-<li><strong>IAM <code>PassRole</code>:</strong> Permission allowing a caller (<code>voclabs</code>) to attach an IAM role (<code>LabRole</code>) to AWS compute (EC2/EKS/Lambda).</li>
-<li><strong>IMDSv2 (Hop Limit = 2):</strong> Instance Metadata Service v2; hop limit <code>2</code> allows containers inside pods to query node <code>LabRole</code> credentials.</li>
-<li><strong>IRSA:</strong> IAM Roles for Service Accounts (blocked in Learner Lab because OIDC/IAM role creation is denied).</li>
-<li><strong><code>LabRole</code> / <code>LabInstanceProfile</code>:</strong> Pre-provisioned AWS Academy Learner Lab IAM role and EC2 instance profile.</li>
-<li><strong><code>metrics-server</code>:</strong> Kubernetes add-on collecting CPU/memory metrics from kubelets for <code>kubectl top</code> and HPA.</li>
-<li><strong><code>OOMKilled</code> (Exit Code 137):</strong> Linux kernel termination when a container exceeds its memory limit (<code>256Mi</code> on initial Grafana pod).</li>
-<li><strong>PVC (<code>PersistentVolumeClaim</code>):</strong> Kubernetes storage request backed here by <code>gp3</code> EBS volumes for Prometheus (<code>5Gi</code>) and Grafana (<code>2Gi</code>).</li>
-<li><strong>RBAC:</strong> Role-Based Access Control (<code>ServiceAccount</code>, <code>Role</code>, <code>RoleBinding</code> scoping Jenkins to namespace <code>retail</code>).</li>
-<li><strong>SCP (Service Control Policy):</strong> AWS Organizations guardrail policy (<code>p-nxilesyt</code>) blocking actions like <code>s3:GetBucketObjectLockConfiguration</code>.</li>
-<li><strong>SNS:</strong> Amazon Simple Notification Service (<code>shopops-alerts</code> topic fanning out CloudWatch Alarms to Lambda).</li>
-<li><strong>SSM Session Manager:</strong> AWS Systems Manager browser/CLI shell avoiding SSH port 22 and static SSH keys.</li>
-<li><strong><code>tmpfs</code>:</strong> RAM-backed filesystem mounted on <code>/tmp</code> (~950 MiB on AL2023 <code>t3.small</code>).</li>
-<li><strong>Trivy:</strong> Open-source container vulnerability scanner gating <code>CRITICAL</code> CVEs in <code>Jenkinsfile</code>.</li>
-<li><strong>VPC CNI:</strong> AWS EKS networking plugin assigning VPC IPs directly to pods (capping <code>t3.medium</code> at <code>17</code> pods/node).</li>
 </ul></div></section>
 <div class="step-connector"><button type="button" class="nav-btn" data-go-step="7">&larr; Step 7 · HPA & Cleanup</button><span class="step-badge">End of Step 8 of 8</span><button type="button" class="nav-btn primary" data-go-step="1">&uarr; Back to Step 1</button></div>
 </article>
